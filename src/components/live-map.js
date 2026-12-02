@@ -1,6 +1,6 @@
 import L from 'leaflet';
 import { subscribe, getState, keyOf } from '../store/store.js';
-import { MAP_DEFAULT_CENTER, MAP_DEFAULT_ZOOM } from '../config/constants.js';
+import { MAP_DEFAULT_CENTER, MAP_DEFAULT_ZOOM, TILES } from '../config/constants.js';
 import { escapeHtml, fmtTime } from '../utils/format.js';
 import { hasFix } from './panels.js';
 
@@ -11,7 +11,8 @@ const trashIcon = () => L.divIcon({
   iconSize: [22, 22], className: '',
 });
 
-export function createLiveMap(containerId) {
+// defaultLayer: 'street' (OpenStreetMap) or 'imagery' (Esri satellite); both are always selectable top-right.
+export function createLiveMap(containerId, { defaultLayer = 'street' } = {}) {
   let map, drone, line, rotation = 0;
   const markers = new Map();               // detection key -> marker (prevents duplicates)
 
@@ -51,7 +52,15 @@ export function createLiveMap(containerId) {
     if (map) { map.invalidateSize(); return; }
     if (!document.getElementById(containerId)) return;
     map = L.map(containerId).setView(MAP_DEFAULT_CENTER, MAP_DEFAULT_ZOOM);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+    const layers = {
+      imagery: L.tileLayer(TILES.imagery.url, { attribution: TILES.imagery.attribution,
+        maxNativeZoom: TILES.imagery.maxNativeZoom, maxZoom: 21 }),
+      street: L.tileLayer(TILES.street.url, { attribution: TILES.street.attribution,
+        maxNativeZoom: TILES.street.maxNativeZoom, maxZoom: 21 }),
+    };
+    (layers[defaultLayer] || layers.street).addTo(map);
+    L.control.layers({ 'Satellite (Esri)': layers.imagery, 'Street map (OSM)': layers.street }, null,
+      { position: 'topright' }).addTo(map);
     drone = L.marker(MAP_DEFAULT_CENTER, { icon: droneIcon() }).addTo(map).bindPopup('<b>EcoFloat 01</b>');
     line = L.polyline([], { color: '#00c8b4', weight: 2, opacity: 0.7, dashArray: '6,4' }).addTo(map);
     render(getState(), ['gps', 'path', 'detections']);

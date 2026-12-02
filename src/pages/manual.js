@@ -81,7 +81,7 @@ const HINTS = {
   thrusters: 'Hold A or D (or the buttons) for the left or right thruster. Both = straight ahead.',
 };
 const KEYS = { w: 'F', a: 'L', s: 'B', d: 'R', ArrowUp: 'F', ArrowLeft: 'L', ArrowDown: 'B', ArrowRight: 'R' };
-const manualMap = createLiveMap('manualMap');
+const manualMap = createLiveMap('manualMap', { defaultLayer: 'imagery' });
 const held = { l: false, r: false };
 let mode = 'keys';
 
