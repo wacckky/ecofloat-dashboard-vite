@@ -8,7 +8,24 @@ export const WS_MESSAGE = {
   GPS: 'gps', SYSTEM: 'system', MOTORS: 'motors', DETECTION: 'detection', BIN: 'bin',
   FSM: 'fsm', DEVICE: 'device', HEARTBEAT: 'heartbeat',
   MISSION: 'mission', MISSION_PLAN: 'mission_plan', MISSION_RESULT: 'mission_result',
+  OBSTACLE: 'obstacle',
 };
+
+// Front sonars + obstacle avoidance (telemetry/obstacle, contract v0.3)
+export const OBSTACLE = {
+  staleMs: 5000,          // no message for this long -> "Sonar: no data"
+  maxShowCm: 450,         // sensor range
+  states: {
+    CLEAR: { text: 'Clear', tone: 'ok' },
+    TURN: { text: 'Avoiding: turning away', tone: 'warn' },
+    PASS: { text: 'Avoiding: moving aside', tone: 'warn' },
+    PARALLEL: { text: 'Avoiding: passing obstacle', tone: 'warn' },
+    BACKOFF: { text: 'Obstacle very close: backing off', tone: 'danger' },
+    WAIT: { text: 'Obstacle: waiting', tone: 'warn' },
+    BLOCKED: { text: 'Blocked: operator needed', tone: 'danger' },
+  },
+};
+
 
 export const MOTOR_CMD = { FORWARD: 'F', BACKWARD: 'B', LEFT: 'L', RIGHT: 'R', STOP: 'S' };
 export const MOTOR_RESEND_MS = 300; // must stay under the ESP32 watchdog (heartbeat 0.5 s)

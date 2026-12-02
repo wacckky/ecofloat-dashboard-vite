@@ -1,3 +1,4 @@
+import { mountObstaclePanel } from '../components/obstacle-panel.js';
 import { subscribe, getState } from '../store/store.js';
 import { $, set } from '../utils/dom.js';
 import { escapeHtml } from '../utils/format.js';
@@ -39,6 +40,7 @@ const PAGE = `
         <div class="eco-sub" id="ecoBinNote" style="margin-top:8px">&nbsp;</div>
         <button class="cmd-btn cmd-home eco-bin-reset" id="ecoBinReset" title="Operator only: press after emptying the bin">Bin emptied → reset count</button>
       </div>
+      <div id="ecoObsSlot" style="display:contents"></div>
     </div>
   </div>
 </div>`;
@@ -106,6 +108,7 @@ export function mountEcofloatPage() {
   document.getElementById('nav-landing')?.insertAdjacentHTML('afterend',
     '<button class="nav-btn" id="nav-ecofloat" data-page="ecofloat">EcoFloat</button>');
   document.getElementById('app').insertAdjacentHTML('beforeend', PAGE);
+  mountObstaclePanel($('ecoObsSlot'), { compact: true });
   $('ecoBinReset').addEventListener('click', () => {
     if (confirm('Is the bin empty now? The item count and fill estimate go back to zero.')) binReset();
   });

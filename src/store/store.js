@@ -6,6 +6,7 @@ const state = {
   simulated: false, deviceId: '', fsmState: '', gps: null, system: null, motors: null, bin: null,
   path: [], detections: [],
   mission: null, missionPlanAck: null, missionResult: null,   // mission planner (telemetry/mission, mission_plan, backend reply)
+  obstacle: null, obstacleAt: 0,                               // front sonars + avoidance (telemetry/obstacle)
 };
 const listeners = new Set();
 

@@ -60,6 +60,7 @@ onMessage(WS_MESSAGE.DETECTION, addDetection);
 onMessage(WS_MESSAGE.MISSION, (d) => setState({ mission: d, fsmState: d?.state || getState().fsmState }));
 onMessage(WS_MESSAGE.MISSION_PLAN, (d) => setState({ missionPlanAck: d }));
 onMessage(WS_MESSAGE.MISSION_RESULT, (d) => setState({ missionResult: d }));
+onMessage(WS_MESSAGE.OBSTACLE, (d) => setState({ obstacle: d, obstacleAt: Date.now() }));
 onStatus((s) => { setState({ connection: s }); if (s === 'online') hydrate(); });
 
 mountApp(); mountEcofloatPage(); mountManualPage(); mountMissionPage(); initEvents(); initDevice(); initHeartbeat(); initAuth(); initOperatorLock();

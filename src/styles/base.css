@@ -20,3 +20,18 @@
     ::-webkit-scrollbar { width: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 99px; }
+
+/* ── Front sonar / obstacles (obstacle-panel.js) ── */
+.obs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 8px; }
+.obs-grid label { display: block; font-size: 11px; color: var(--text2); }
+.obs-val { font-size: 20px; }
+.obs-val.ok, .val.ok { color: var(--green); }
+.obs-val.warn, .val.warn { color: var(--amber); }
+.obs-val.danger, .val.danger { color: var(--red); }
+.obs-banner { margin-top: 6px; padding: 6px 8px; border-radius: 6px; font-weight: 600; font-size: 13px;
+  border: 1px solid var(--text3); color: var(--text2); }
+.obs-banner.ok { border-color: var(--green); color: var(--green); }
+.obs-banner.warn { border-color: var(--amber); color: var(--amber); background: rgba(245, 158, 11, 0.08); }
+.obs-banner.danger { border-color: var(--red); color: #fff; background: rgba(239, 68, 68, 0.35); }
+.obs-banner.muted { color: var(--text3); }
+.obs-detail { margin-top: 4px; font-size: 12px; color: var(--text2); min-height: 1em; }

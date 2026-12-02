@@ -9,6 +9,7 @@ import { mixJoystick } from '../utils/drive-math.js';
 import { createLiveMap } from '../components/live-map.js';
 import { mountOperatorLock } from '../components/operator-lock.js';
 import { mountHeadingHold } from '../components/heading-hold.js';
+import { mountObstaclePanel } from '../components/obstacle-panel.js';
 import { MISSION_STATE, MOTOR_CMD } from '../config/constants.js';
 
 const PAGE = `
@@ -58,6 +59,7 @@ const PAGE = `
       <button class="cmd-btn cmd-stop" id="mcEstop" style="margin-top:12px">🛑 Emergency Stop</button>
       <div class="mc-hint" id="mcHint"></div>
     </div>
+    <div id="mcObsSlot"></div>
     <div id="mcHoldSlot"></div>
   </div>
   <div class="mc-map-col">
@@ -236,6 +238,7 @@ export function mountManualPage() {
     '<button class="nav-btn" id="nav-manual" data-page="manual">Manual</button>');
   document.getElementById('app').insertAdjacentHTML('beforeend', PAGE);
   mountOperatorLock($('mcOpSlot'), 'append');
+  mountObstaclePanel($('mcObsSlot'));
   mountHeadingHold($('mcHoldSlot'));
   manualMap.init();
   wire();
