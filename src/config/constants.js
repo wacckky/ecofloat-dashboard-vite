@@ -8,7 +8,24 @@ export const WS_MESSAGE = {
   GPS: 'gps', SYSTEM: 'system', MOTORS: 'motors', DETECTION: 'detection', BIN: 'bin',
   FSM: 'fsm', DEVICE: 'device', HEARTBEAT: 'heartbeat',
   MISSION: 'mission', MISSION_PLAN: 'mission_plan', MISSION_RESULT: 'mission_result',
+  OBSTACLE: 'obstacle',
 };
+
+// Front sonars + obstacle avoidance (telemetry/obstacle, contract v0.3)
+export const OBSTACLE = {
+  staleMs: 5000,          // no message for this long -> "Sonar: no data"
+  maxShowCm: 450,         // sensor range
+  states: {
+    CLEAR: { text: 'Clear', tone: 'ok' },
+    TURN: { text: 'Avoiding: turning away', tone: 'warn' },
+    PASS: { text: 'Avoiding: moving aside', tone: 'warn' },
+    PARALLEL: { text: 'Avoiding: passing obstacle', tone: 'warn' },
+    BACKOFF: { text: 'Obstacle very close: backing off', tone: 'danger' },
+    WAIT: { text: 'Obstacle: waiting', tone: 'warn' },
+    BLOCKED: { text: 'Blocked: operator needed', tone: 'danger' },
+  },
+};
+
 
 export const MOTOR_CMD = { FORWARD: 'F', BACKWARD: 'B', LEFT: 'L', RIGHT: 'R', STOP: 'S' };
 export const MOTOR_RESEND_MS = 300; // must stay under the ESP32 watchdog (heartbeat 0.5 s)
@@ -18,9 +35,25 @@ export const BIN_STATUS_COLOR = {
   NEAR_FULL: 'var(--amber)', FULL: 'var(--red)',
 };
 
-// Battery voltage thresholds (LiFePO4 12V pack)
-export const BATTERY_WARN_V = 11;
-export const BATTERY_DANGER_V = 10;
+// Battery: INA226 measures VOLTAGE only (4S LiFePO4, 12.8 V nominal). The boat sends a level
+// (FULL / OK / LOW / CRITICAL) from a rest-voltage table; these are only a fallback.
+export const BATTERY_WARN_V = 13.1;
+export const BATTERY_DANGER_V = 12.8;
+export const BATTERY_LEVEL = {
+  FULL:     { label: 'Full',                tone: '' },
+  OK:       { label: 'Good',                tone: '' },
+  LOW:      { label: 'Low: charge soon',    tone: 'warn' },
+  CRITICAL: { label: 'Critical: charge now', tone: 'danger' },
+};
+export function batteryView(sys) {
+  // -> { text, tone, note } or null when there is no battery reading
+  if (!sys || sys.battery_voltage == null) return null;
+  const v = Number(sys.battery_voltage);
+  const lv = BATTERY_LEVEL[sys.battery_level];
+  const tone = lv ? lv.tone : (v < BATTERY_DANGER_V ? 'danger' : v < BATTERY_WARN_V ? 'warn' : '');
+  const load = sys.battery_under_load ? ' · under load (reads lower)' : '';
+  return { text: `${v.toFixed(2)} V`, tone, note: `${lv ? lv.label : 'voltage only'}${load}` };
+}
 
 export const WS_RECONNECT = { baseMs: 1000, maxMs: 30000 };
 export const API_TIMEOUT_MS = 20000; // Render free tier cold start can take ~30 s
@@ -41,7 +74,8 @@ export const MISSION_STATE = {
   MANUAL: { label: 'Manual control', tone: 'good' },
   FAULT: { label: 'Fault', tone: 'bad' },
   RETURN_HOME: { label: 'Returning home', tone: 'warn' },
-  DONE: { label: 'Mission complete', tone: 'neutral' },
+  DONE: { label: 'Finished', tone: 'neutral' },   // used by missions and heading hold
+  HEADING_HOLD: { label: 'Heading hold', tone: 'good' },
 };
 
 export const TEMP_WARN_C = 70;   // Raspberry Pi 5 starts throttling around 80 C
@@ -74,4 +108,11 @@ export const TILES = {
     attribution: '© OpenStreetMap contributors',
     maxNativeZoom: 19,
   },
+};
+
+// L1 heading hold panel. Keep in sync with app/config.py on the Pi (HEADING_HOLD_*).
+export const HEADING_HOLD = {
+  stepDeg: 10, bandDeg: 15,
+  speedMin: 20, speedMax: 60, speedDefault: 35,
+  durations: [30, 60, 90], durationDefault: 60,
 };

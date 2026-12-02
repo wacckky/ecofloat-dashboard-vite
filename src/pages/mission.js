@@ -1,6 +1,7 @@
 // Mission planner (operator only): draw the fence, waypoints and home on the map,
 // check them, send the plan to the boat, then Start / Abort / Return home.
 // Viewers (no operator key) see the live mission status but cannot edit or send.
+import { mountObstaclePanel } from '../components/obstacle-panel.js';
 import L from 'leaflet';
 import { subscribe, getState } from '../store/store.js';
 import { $, set } from '../utils/dom.js';
@@ -29,6 +30,7 @@ const PAGE = `
       <div id="msOpSlot"></div>
       <div class="ms-viewer" id="msViewer">The planner is for the operator only. You can watch the mission status below.</div>
     </div>
+    <div id="msObsSlot"></div>
 
     <div class="ms-op-only">
       <div class="panel-card">
@@ -368,6 +370,7 @@ export function mountMissionPage() {
     '<button class="nav-btn" id="nav-mission" data-page="mission">Mission</button>');
   document.getElementById('app').insertAdjacentHTML('beforeend', PAGE);
   mountOperatorLock($('msOpSlot'), 'append');
+  mountObstaclePanel($('msObsSlot'));
   wire();
   subscribe((s, keys) => {
     if (keys.includes('gps')) onGpsForCapture(s.gps);
