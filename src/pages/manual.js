@@ -3,7 +3,7 @@ import { $, set } from '../utils/dom.js';
 import { isOperator } from '../services/auth.js';
 import { reconnectNow } from '../services/websocket.js';
 import { requestHeartbeat } from '../services/heartbeat.js';
-import { setMotor, emergencyStop, stopAll } from '../services/commands.js';
+import { setMotor, emergencyStop, stopAll, returnHome } from '../services/commands.js';
 import { setThrusters, stopThrusters } from '../services/thrusters.js';
 import { mixJoystick } from '../utils/drive-math.js';
 import { createLiveMap } from '../components/live-map.js';
@@ -57,6 +57,7 @@ const PAGE = `
         </div>
       </div>
       <button class="cmd-btn cmd-stop" id="mcEstop" style="margin-top:12px">🛑 Emergency Stop</button>
+      <button class="cmd-btn cmd-home" id="mcRth" title="Operator only: the boat drives back to its home point">🏠 Return to Home</button>
       <div class="mc-hint" id="mcHint"></div>
     </div>
     <div id="mcObsSlot"></div>
@@ -151,6 +152,10 @@ function wire() {
   $('mcConnect').addEventListener('click', reconnectNow);
   $('mcHeartbeat').addEventListener('click', requestHeartbeat);
   $('mcEstop').addEventListener('click', () => { halt(); emergencyStop(); });
+  $('mcRth').addEventListener('click', () => {      // same as the Mission page's Return home
+    if (!allowed()) return;
+    if (confirm('Send the boat home?')) returnHome();
+  });
   document.querySelectorAll('[data-mc-mode]').forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mcMode)));
   $('mcPower').addEventListener('input', () => { set('mcPowerVal', `${$('mcPower').value}%`); if (mode === 'thrusters') applyThrusters(); });
   $('mcPower').addEventListener('change', (e) => e.target.blur());   // so A/D keys keep working
@@ -220,6 +225,7 @@ function render(s) {
     unreachable: '✗ The backend could not reach the MQTT broker',
   }[hb.status]);
   $('mcHeartbeat').disabled = !online || hb.status === 'waiting';
+  $('mcRth').disabled = !online;
   $('mcPad').classList.toggle('mc-locked', !isOperator());
 
   // Live strip

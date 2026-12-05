@@ -18,11 +18,10 @@ import { mountApp } from './app/mount.js';
 import { initEvents } from './app/events.js';
 import { initStatusBadge } from './components/status-badge.js';
 import { initPanels, hasFix } from './components/panels.js';
-import { initMap } from './components/map.js';
 import { initDetectionLog } from './components/detection-log.js';
-import { initControlPad } from './components/control-pad.js';
+import { installSafetyStops } from './services/commands.js';
+import { initNavMenu } from './components/nav-menu.js';
 import { initAuth } from './services/auth.js';
-import { initOperatorLock } from './components/operator-lock.js';
 
 const ts = (x) => new Date(x.timestamp).getTime();
 const sortAsc = (a) => (a.every((x) => x.timestamp) ? [...a].sort((x, y) => ts(x) - ts(y)) : [...a].reverse());
@@ -63,7 +62,9 @@ onMessage(WS_MESSAGE.MISSION_RESULT, (d) => setState({ missionResult: d }));
 onMessage(WS_MESSAGE.OBSTACLE, (d) => setState({ obstacle: d, obstacleAt: Date.now() }));
 onStatus((s) => { setState({ connection: s }); if (s === 'online') hydrate(); });
 
-mountApp(); mountEcofloatPage(); mountManualPage(); mountMissionPage(); initEvents(); initDevice(); initHeartbeat(); initAuth(); initOperatorLock();
-initStatusBadge(); initPanels(); initMap(); initDetectionLog(); initControlPad();
+// Motors stop when the tab is hidden, loses focus or closes (protects Manual driving; was in the old Dashboard pad)
+installSafetyStops();
+mountApp(); initNavMenu(); mountEcofloatPage(); mountManualPage(); mountMissionPage(); initEvents(); initDevice(); initHeartbeat(); initAuth();
+initStatusBadge(); initPanels(); initDetectionLog();
 initRouter();
 connect();

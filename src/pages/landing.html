@@ -6,9 +6,9 @@
   <section class="hero">
     <div class="hero-tag">🌊 Capstone Project 2026</div>
     <h1>Cleaning Rivers with<br><span class="accent">Autonomous AI</span></h1>
-    <p>EcoFloat is an AI-powered floating drone that detects and collects trash from rivers using YOLOv8 vision, GPS navigation, and real-time IoT telemetry.</p>
+    <p>EcoFloat is a floating catamaran that collects litter from rivers. It spots trash with on-board AI vision, follows GPS missions, and streams live telemetry to this website.</p>
     <div class="hero-btns">
-      <button class="btn-primary" data-page="dashboard">Open Dashboard</button>
+      <button class="btn-primary" data-page="ecofloat">View Live Status</button>
       <button class="btn-secondary" data-page="analytics">View Analytics</button>
     </div>
     <div class="hero-stats">
@@ -33,33 +33,33 @@
     <div class="features-grid">
       <div class="feature-card">
         <span class="feature-icon">🤖</span>
-        <h3>AI Trash Detection</h3>
-        <p>YOLOv8 model running on Raspberry Pi detects floating litter and obstacles in real time at 6–10 fps using NCNN optimization.</p>
+        <h3>AI Trash Detection &amp; Counting</h3>
+        <p>A YOLO model running on the Raspberry Pi 5 spots floating litter and counts each item that enters the collection bin, giving an estimated bin fill level.</p>
       </div>
       <div class="feature-card">
         <span class="feature-icon">🛰️</span>
-        <h3>GPS Navigation</h3>
-        <p>NEO-M8N GPS module tracks the drone's exact position on the river and logs the path for analysis on the live map.</p>
+        <h3>GPS Missions</h3>
+        <p>Draw a safety fence, waypoints and a home point on the satellite map. The boat follows them with its NEO-M8N GPS and HMC5883L compass and returns home on command.</p>
       </div>
       <div class="feature-card">
         <span class="feature-icon">📡</span>
         <h3>4G LTE Telemetry</h3>
-        <p>Huawei E3372 LTE modem sends real-time data via MQTT over 4G, so the drone can be monitored from anywhere.</p>
+        <p>Live data travels over MQTT (HiveMQ Cloud) on a 4G LTE link, so the boat can be watched and controlled from anywhere.</p>
       </div>
       <div class="feature-card">
         <span class="feature-icon">🗺️</span>
-        <h3>Live Web Dashboard</h3>
-        <p>Track the drone's position, motor status, battery, and all detection events on an interactive map dashboard.</p>
+        <h3>Live Monitoring</h3>
+        <p>This website shows the boat's position, battery, bin level, motor status and every detection on a live map, on a laptop or a phone.</p>
       </div>
       <div class="feature-card">
-        <span class="feature-icon">⚙️</span>
-        <h3>ESP32 Motor Control</h3>
-        <p>ESP32 handles low-level brushless motor PWM control with Hobbywing SeaKing ESCs for precise water navigation.</p>
+        <span class="feature-icon">🛡️</span>
+        <h3>Safety First</h3>
+        <p>Two waterproof ultrasonic sensors watch the water ahead, and the ESP32 motor controller stops the thrusters on its own if commands stop arriving. Emergency Stop is always one tap away.</p>
       </div>
       <div class="feature-card">
         <span class="feature-icon">📊</span>
-        <h3>Analytics & Logging</h3>
-        <p>All detection events, GPS paths, and telemetry are stored in MongoDB Atlas for historical analysis and reporting.</p>
+        <h3>Analytics &amp; Logging</h3>
+        <p>Detections, GPS paths and telemetry are stored in MongoDB Atlas for history and reports.</p>
       </div>
     </div>
   </section>
@@ -67,33 +67,33 @@
   <section class="tech-section">
     <div class="tech-inner">
       <div class="section-label">Technology Stack</div>
-      <div class="section-title" style="font-size:1.6rem">Built With</div>
+      <div class="section-title tech-title">Built With</div>
       <div class="tech-grid">
         <span class="tech-pill">Raspberry Pi 5</span>
         <span class="tech-pill">ESP32</span>
-        <span class="tech-pill">YOLOv8 + NCNN</span>
-        <span class="tech-pill">picamera2</span>
+        <span class="tech-pill">YOLO + NCNN</span>
+        <span class="tech-pill">Pi Camera Module v2</span>
         <span class="tech-pill">NEO-M8N GPS</span>
-        <span class="tech-pill">MPU9250 IMU</span>
-        <span class="tech-pill">JSN-SR04M-2 Ultrasonic ×2</span>
         <span class="tech-pill">HMC5883L Compass</span>
+        <span class="tech-pill">Ultrasonic Sensors ×2</span>
+        <span class="tech-pill">INA226 Battery Monitor</span>
         <span class="tech-pill">Hobbywing SeaKing 30A</span>
-        <span class="tech-pill">Huawei E3372 LTE</span>
+        <span class="tech-pill">12.8 V LiFePO4</span>
+        <span class="tech-pill">4G LTE</span>
         <span class="tech-pill">MQTT / HiveMQ</span>
         <span class="tech-pill">FastAPI</span>
         <span class="tech-pill">MongoDB Atlas</span>
-        <span class="tech-pill">Cloudinary</span>
-        <span class="tech-pill">Leaflet.js</span>
         <span class="tech-pill">Render</span>
         <span class="tech-pill">Vercel</span>
+        <span class="tech-pill">Leaflet.js</span>
       </div>
     </div>
   </section>
 
   <section class="cta-section">
-    <h2>Monitor EcoFloat Live</h2>
-    <p>Open the dashboard to see real-time GPS tracking, telemetry, and detection events.</p>
-    <button class="btn-primary" data-page="dashboard">Open Live Dashboard →</button>
+    <h2>Watch EcoFloat Live</h2>
+    <p>See the boat's position, battery, bin level and detections in real time.</p>
+    <button class="btn-primary" data-page="ecofloat">View Live Status →</button>
   </section>
 
 </div>

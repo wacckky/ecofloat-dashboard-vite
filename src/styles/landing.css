@@ -2,7 +2,7 @@
        PAGE 1 — LANDING
     ════════════════════════════════════════════════════════════════════ */
     #page-landing {
-      padding-top: 60px;
+      padding-top: var(--nav-h);
       background:
         radial-gradient(ellipse 80% 50% at 50% -10%, rgba(0,200,180,0.12) 0%, transparent 70%),
         radial-gradient(ellipse 60% 40% at 80% 60%, rgba(14,165,233,0.06) 0%, transparent 60%),
@@ -10,7 +10,7 @@
     }
 
     .hero {
-      min-height: calc(100vh - 60px);
+      min-height: calc(var(--screen-h) - var(--nav-h));
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -163,7 +163,7 @@
 
     .features-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
       gap: 16px;
     }
 
@@ -187,8 +187,10 @@
       transition: opacity 0.3s;
     }
 
-    .feature-card:hover { border-color: rgba(0,200,180,0.3); transform: translateY(-4px); box-shadow: var(--glow2); }
-    .feature-card:hover::before { opacity: 1; }
+    @media (hover: hover) {            /* lift on hover only with a mouse (no jumping cards on phones) */
+      .feature-card:hover { border-color: rgba(0,200,180,0.3); transform: translateY(-4px); box-shadow: var(--glow2); }
+      .feature-card:hover::before { opacity: 1; }
+    }
 
     .feature-icon {
       font-size: 2rem;
@@ -252,4 +254,48 @@
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(24px); }
       to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .tech-title { font-size: 1.6rem; }
+
+    /* ── Tablets ─────────────────────────────────────────────────────── */
+    @media (max-width: 860px) {
+      .features, .cta-section { padding: 72px 24px; }
+      .tech-section { padding: 56px 24px; }
+      .hero-stats { gap: 32px; margin-top: 56px; }
+    }
+
+    /* ── Phones ──────────────────────────────────────────────────────── */
+    @media (max-width: 600px) {
+      .hero { min-height: 0; padding: 40px 20px 48px; }
+      .hero-tag { font-size: 0.62rem; letter-spacing: 2.5px; padding: 6px 12px; margin-bottom: 20px; }
+      .hero h1 { font-size: clamp(1.7rem, 7.6vw, 2.6rem); line-height: 1.1; margin-bottom: 16px; }
+      .hero p { font-size: 0.98rem; line-height: 1.6; margin-bottom: 28px; }
+
+      .hero-btns { flex-direction: column; width: 100%; max-width: 340px; gap: 10px; }
+      .hero-btns .btn-primary, .hero-btns .btn-secondary { width: 100%; min-height: 48px; padding: 12px 20px; }
+
+      .hero-stats {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px; width: 100%; max-width: 380px; margin-top: 36px;
+      }
+      .hero-stat .num { font-size: 1.3rem; overflow-wrap: anywhere; }
+      .hero-stat .lbl { font-size: 0.6rem; letter-spacing: 0.5px; }
+
+      .features { padding: 48px 20px; }
+      .section-label { font-size: 0.62rem; letter-spacing: 3px; margin-bottom: 10px; }
+      .section-title { font-size: 1.35rem; margin-bottom: 24px; }
+      .section-title br { display: none; }   /* let the heading wrap naturally */
+      .feature-card { padding: 20px; }
+      .feature-icon { font-size: 1.6rem; margin-bottom: 10px; }
+
+      .tech-section { padding: 44px 20px; }
+      .tech-title { font-size: 1.3rem; }
+      .tech-grid { gap: 8px; margin-top: 20px; }
+      .tech-pill { padding: 6px 12px; font-size: 0.66rem; letter-spacing: 0.5px; }
+
+      .cta-section { padding: 52px 20px 64px; }
+      .cta-section h2 { font-size: 1.45rem; }
+      .cta-section p { font-size: 0.95rem; margin-bottom: 24px; }
+      .cta-section .btn-primary { width: 100%; max-width: 340px; min-height: 48px; }
     }

@@ -1,6 +1,6 @@
 #page-ecofloat {
-  padding-top: 60px;
-  min-height: 100vh;
+  padding-top: var(--nav-h);
+  min-height: var(--screen-h);
   background: radial-gradient(ellipse 70% 40% at 80% 10%, rgba(14,165,233,0.06) 0%, transparent 60%), var(--bg);
 }
 .eco-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px; }
@@ -8,7 +8,7 @@
 .eco-big { font-family: 'Space Mono', monospace; font-size: 1.7rem; font-weight: 700; line-height: 1.15; margin-bottom: 6px; color: var(--teal2); }
 .eco-sub { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--text2); }
 #simBanner {
-  display: none; position: fixed; top: 60px; left: 50%; transform: translateX(-50%); z-index: 900;
+  display: none; position: fixed; top: var(--nav-h); left: 50%; transform: translateX(-50%); z-index: 900;
   background: rgba(245,158,11,0.15); border: 1px solid var(--amber); color: var(--amber);
   font-family: 'Space Mono', monospace; font-size: 0.68rem; letter-spacing: 1px;
   padding: 4px 14px; border-radius: 0 0 8px 8px; backdrop-filter: blur(8px);
@@ -16,3 +16,21 @@
 .drone-arrow { width: 36px; height: 36px; transition: transform 0.4s linear; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)); }
 .drone-arrow.no-heading { opacity: 0.45; filter: grayscale(1); }
 .drone-arrow svg { width: 100%; height: 100%; display: block; }
+
+/* Live map + latest detections (moved from the old Dashboard page) */
+.eco-wide { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; margin-bottom: 24px; }
+.eco-map-card { padding: 16px; }
+#ecoMap { height: 360px; border-radius: 8px; overflow: hidden; margin-top: 8px; }
+.eco-log { max-height: 360px; overflow-y: auto; margin-top: 8px; }
+.eco-grid .stats-card .stat-box > .val { word-break: break-word; }
+@media (max-width: 860px) {
+  .eco-wide { grid-template-columns: 1fr; }
+  #ecoMap { height: 300px; }
+  .eco-log { max-height: 320px; }
+}
+@media (max-width: 600px) {
+  .eco-grid { grid-template-columns: 1fr; gap: 12px; }
+  .eco-big { font-size: 1.4rem; }
+  #ecoMap { height: 260px; }
+  #simBanner { width: max-content; max-width: 92vw; text-align: center; }
+}

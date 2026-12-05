@@ -16,4 +16,8 @@
       --text3:     #3d6a82;
       --glow:      0 0 24px rgba(0,200,180,0.25);
       --glow2:     0 0 40px rgba(0,200,180,0.15);
+      --nav-h:     60px;              /* header height: every page's top spacing uses this */
+      --screen-h:  100vh;             /* visible screen height (phones: see below) */
     }
+    @supports (height: 100dvh) { :root { --screen-h: 100dvh; } }   /* phones: excludes the browser bars */
+    @media (max-width: 860px) { :root { --nav-h: 56px; } }
