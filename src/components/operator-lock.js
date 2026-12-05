@@ -3,7 +3,7 @@ import { $ } from '../utils/dom.js';
 import { unlock, lock } from '../services/auth.js';
 import { stopAll } from '../services/commands.js';
 
-// The "enter operator key" box. Reusable: one on the Dashboard panel, one on Manual Control.
+// The "enter operator key" box. Reusable: one on Manual Control, one on the Mission planner.
 export function mountOperatorLock(target, where = 'append') {
   const box = document.createElement('div');
   box.style.cssText = 'margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg2)';
@@ -35,9 +35,4 @@ export function mountOperatorLock(target, where = 'append') {
   subscribe((s, keys) => { if (keys.includes('operator') || keys.includes('authError')) render(s); });
   render(getState());
   return box;
-}
-
-export function initOperatorLock() {
-  const title = $('motorCmdStatus')?.closest('.panel-card')?.querySelector('.panel-title');
-  if (title) mountOperatorLock(title, 'after');
 }

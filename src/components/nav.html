@@ -1,12 +1,13 @@
-<nav>
+<nav id="topNav">
   <div class="nav-logo" data-page="landing">ECO<span>FLOAT</span></div>
-  <div class="nav-links">
+  <div class="nav-links" id="navLinks">
     <button class="nav-btn active" id="nav-landing"   data-page="landing">Home</button>
-    <button class="nav-btn"        id="nav-dashboard" data-page="dashboard">Dashboard</button>
     <button class="nav-btn"        id="nav-analytics" data-page="analytics">Analytics</button>
   </div>
   <div class="nav-status">
     <div class="status-dot" id="navDot"></div>
     <span id="navStatus">CONNECTING</span>
   </div>
+  <button class="nav-toggle" id="navToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">☰</button>
 </nav>
+<div class="nav-backdrop" id="navBackdrop"></div>

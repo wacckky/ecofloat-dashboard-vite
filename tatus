@@ -1,0 +1,5 @@
+[33m7b2bd36[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32msatellite[m[33m, [m[1;31morigin/satellite[m[33m, [m[1;31morigin/main[m[33m, [m[1;31morigin/HEAD[m[33m, [m[1;32mmain[m[33m)[m Merge pull request #4 from wacckky/obstacle
+[33m7062ece[m[33m ([m[1;31morigin/obstacle[m[33m, [m[1;32mobstacle[m[33m)[m merge main into obstacle
+[33m412206b[m front sonar / obstacle panel
+[33mced18ce[m Merge pull request #3 from wacckky/battery-voltage
+[33m882c280[m[33m ([m[1;31morigin/battery-voltage[m[33m, [m[1;32mbattery-voltage[m[33m)[m bin reset + battery voltage

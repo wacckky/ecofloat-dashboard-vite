@@ -1,7 +1,9 @@
 import { mountObstaclePanel } from '../components/obstacle-panel.js';
 import { subscribe, getState } from '../store/store.js';
 import { $, set } from '../utils/dom.js';
-import { escapeHtml } from '../utils/format.js';
+import { fmtCoord } from '../utils/format.js';
+import { createLiveMap } from '../components/live-map.js';
+import { hasFix } from '../components/panels.js';
 import { isOperator } from '../services/auth.js';
 import { binReset } from '../services/commands.js';
 import {
@@ -31,7 +33,31 @@ const PAGE = `
           <div class="stat-box"><label>Battery</label><div class="val" id="ecoBat">--</div></div>
           <div class="stat-box"><label>Core temp</label><div class="val" id="ecoTemp">--</div></div>
         </div>
+        <div class="stat-row">
+          <div class="stat-box"><label>CPU</label><div class="val" id="ecoCpu">--</div></div>
+          <div class="stat-box"><label>Memory</label><div class="val" id="ecoMem">--</div></div>
+        </div>
         <div class="eco-sub" id="ecoBatNote">&nbsp;</div>
+      </div>
+      <div class="stats-card eco-live">
+        <span class="card-icon">📍</span><div class="card-label">Position</div>
+        <div class="stat-row">
+          <div class="stat-box"><label>Latitude</label><div class="val" id="ecoLat">--</div></div>
+          <div class="stat-box"><label>Longitude</label><div class="val" id="ecoLon">--</div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-box"><label>Heading</label><div class="val" id="ecoHead">--</div></div>
+          <div class="stat-box"><label>Speed</label><div class="val" id="ecoSpeed">--</div></div>
+        </div>
+        <div class="eco-sub" id="ecoFix">&nbsp;</div>
+      </div>
+      <div class="stats-card eco-live">
+        <span class="card-icon">⚙️</span><div class="card-label">Motors</div>
+        <div class="stat-row">
+          <div class="stat-box"><label>Left</label><div class="val" id="ecoMotL">--</div></div>
+          <div class="stat-box"><label>Right</label><div class="val" id="ecoMotR">--</div></div>
+        </div>
+        <div class="stat-box"><label>ESC status</label><div class="val" id="ecoEsc">--</div></div>
       </div>
       <div class="stats-card eco-live">
         <span class="card-icon">🗑️</span><div class="card-label">Bin capacity</div>
@@ -42,8 +68,20 @@ const PAGE = `
       </div>
       <div id="ecoObsSlot" style="display:contents"></div>
     </div>
+    <div class="eco-wide">
+      <div class="stats-card eco-map-card">
+        <div class="card-label">Live map</div>
+        <div id="ecoMap"></div>
+      </div>
+      <div class="stats-card">
+        <div class="card-label">Latest detections</div>
+        <div id="detectionLog" class="eco-log"><div class="empty-state">// awaiting data</div></div>
+      </div>
+    </div>
   </div>
 </div>`;
+
+const ecoMap = createLiveMap('ecoMap');
 
 const TONE = { good: 'var(--green)', warn: 'var(--amber)', bad: 'var(--red)', neutral: 'var(--teal2)' };
 const paint = (id, tone) => { const el = $(id); if (el) el.style.color = TONE[tone] || TONE.neutral; };
@@ -83,9 +121,31 @@ function render(s) {
       cls('ecoBat', bv.tone);
       set('ecoBatNote', bv.note);
     }
+    const cpu = Number(sys.cpu_percent), mem = Number(sys.memory_percent);
+    set('ecoCpu', Number.isFinite(cpu) ? `${cpu.toFixed(0)}%` : '--');
+    set('ecoMem', Number.isFinite(mem) ? `${mem.toFixed(0)}%` : '--');
     const t = Number(sys.cpu_temp_c);
     set('ecoTemp', Number.isFinite(t) ? `${t.toFixed(0)} °C` : '--');
     cls('ecoTemp', t >= TEMP_DANGER_C ? 'danger' : t >= TEMP_WARN_C ? 'warn' : '');
+  }
+
+  // Position (moved from the old Dashboard page)
+  const g = s.gps;
+  if (g) {
+    const fix = hasFix(g);
+    set('ecoLat', fix ? fmtCoord(g.latitude) : '--');
+    set('ecoLon', fix ? fmtCoord(g.longitude) : '--');
+    set('ecoHead', g.heading == null || g.heading_valid === false ? '--' : `${Number(g.heading).toFixed(1)}°`);
+    set('ecoSpeed', `${Number(g.speed || 0).toFixed(2)} m/s`);
+    set('ecoFix', fix ? '\u00a0' : 'NO GPS FIX');
+  }
+
+  // Motors + ESC (moved from the old Dashboard page)
+  const mot = s.motors;
+  if (mot) {
+    set('ecoMotL', mot.motor_left_throttle != null ? `${mot.motor_left_throttle} µs` : '--');
+    set('ecoMotR', mot.motor_right_throttle != null ? `${mot.motor_right_throttle} µs` : '--');
+    set('ecoEsc', mot.esc_status || '--');
   }
 
   // Bin
@@ -109,6 +169,7 @@ export function mountEcofloatPage() {
     '<button class="nav-btn" id="nav-ecofloat" data-page="ecofloat">EcoFloat</button>');
   document.getElementById('app').insertAdjacentHTML('beforeend', PAGE);
   mountObstaclePanel($('ecoObsSlot'), { compact: true });
+  ecoMap.init();
   $('ecoBinReset').addEventListener('click', () => {
     if (confirm('Is the bin empty now? The item count and fill estimate go back to zero.')) binReset();
   });
@@ -125,3 +186,6 @@ export function mountEcofloatPage() {
   setInterval(renderAge, 1000);
   render(getState());
 }
+
+// Call when the page is shown (the map needs a visible container)
+export const ensureEcoMap = () => ecoMap.ensure();

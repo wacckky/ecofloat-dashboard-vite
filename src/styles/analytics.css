@@ -2,8 +2,8 @@
        PAGE 3 — ANALYTICS
     ════════════════════════════════════════════════════════════════════ */
     #page-analytics {
-      padding-top: 60px;
-      min-height: 100vh;
+      padding-top: var(--nav-h);
+      min-height: var(--screen-h);
       background:
         radial-gradient(ellipse 70% 40% at 20% 20%, rgba(0,200,180,0.05) 0%, transparent 60%),
         var(--bg);
@@ -19,6 +19,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
       margin-bottom: 32px;
     }
 
@@ -56,7 +58,7 @@
     /* Stats cards row */
     .stats-row {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
       gap: 16px;
       margin-bottom: 24px;
     }
@@ -127,7 +129,7 @@
     /* Heatmap */
     .analytics-grid {
       display: grid;
-      grid-template-columns: 1fr 340px;
+      grid-template-columns: minmax(0, 1fr) 340px;
       gap: 16px;
       margin-bottom: 24px;
     }
@@ -241,3 +243,27 @@
     .badge-obstacle { background: rgba(239,68,68,0.15);  color: var(--red);   padding: 2px 8px; border-radius: 99px; font-size: 0.68rem; }
     .conf-bar { display: flex; align-items: center; gap: 6px; }
     .conf-fill { height: 4px; border-radius: 99px; background: var(--teal); }
+
+    /* ── Tablets ── */
+    @media (max-width: 900px) {
+      .analytics-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    /* ── Phones ── */
+    @media (max-width: 600px) {
+      .analytics-inner { padding: 24px 14px; }
+      .analytics-header { margin-bottom: 20px; }
+      .analytics-header h1 { font-size: 1.45rem; }
+      .time-range { width: 100%; }
+      .time-range .range-btn { flex: 1; padding: 8px 6px; }
+      .stats-row { gap: 12px; margin-bottom: 16px; }
+      .stats-card { padding: 18px; }
+      .stats-card .card-icon { font-size: 1.4rem; margin-bottom: 8px; }
+      .stats-card .card-value { font-size: 1.8rem; }
+      .analytics-grid { gap: 12px; margin-bottom: 16px; }
+      .analytics-card { padding: 16px; }
+      .analytics-card h3 { font-size: 0.72rem; letter-spacing: 1.5px; }
+      #heatmap { height: 260px; }
+      .bar-chart { gap: 2px; }
+      .log-table th, .log-table td { padding: 8px; white-space: nowrap; }
+    }

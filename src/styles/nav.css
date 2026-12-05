@@ -6,7 +6,7 @@
       display: flex;
       align-items: center;
       padding: 0 32px;
-      height: 60px;
+      height: var(--nav-h);
       background: rgba(2,11,18,0.85);
       backdrop-filter: blur(16px);
       border-bottom: 1px solid var(--border);
@@ -70,3 +70,43 @@
       0%, 100% { opacity: 1; }
       50% { opacity: 0.4; }
     }
+
+    /* ── Phone menu (☰) ─────────────────────────────────────────────── */
+    .nav-toggle { display: none; }
+    .nav-backdrop { display: none; }
+
+    @media (max-width: 860px) {
+      nav { padding: 0 8px 0 16px; gap: 8px; }
+      .nav-logo { font-size: 0.95rem; letter-spacing: 1.5px; }
+      .nav-status { margin-left: 0; font-size: 0.62rem; }
+
+      .nav-toggle {
+        display: flex; align-items: center; justify-content: center;
+        width: 44px; height: 44px; flex: none;
+        background: none; border: 1px solid var(--border); border-radius: 8px;
+        color: var(--teal); font-size: 1.3rem; line-height: 1; cursor: pointer;
+      }
+      nav.menu-open .nav-toggle { background: rgba(0,200,180,0.12); }
+
+      /* the page list drops down under the header */
+      .nav-links {
+        display: none;
+        position: absolute; top: 100%; left: 0; right: 0;
+        flex-direction: column; gap: 2px;
+        padding: 8px 12px 14px;
+        background: rgba(2,11,18,0.98);
+        border-bottom: 1px solid var(--border);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.45);
+        max-height: calc(var(--screen-h) - var(--nav-h));
+        overflow-y: auto;
+      }
+      nav.menu-open .nav-links { display: flex; }
+      .nav-links .nav-btn { text-align: left; font-size: 1rem; padding: 14px 16px; min-height: 48px; }
+
+      /* dims the page while the menu is open; a tap on it only closes the menu */
+      .nav-backdrop.show {
+        display: block; position: fixed; inset: var(--nav-h) 0 0 0; z-index: 999;
+        background: rgba(0,0,0,0.45);
+      }
+    }
+    @media (max-width: 340px) { #navStatus { display: none; } }   /* very narrow: keep only the dot */

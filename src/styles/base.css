@@ -7,12 +7,12 @@
       font-family: 'Syne', sans-serif;
       background: var(--bg);
       color: var(--text);
-      min-height: 100vh;
+      min-height: var(--screen-h);
       overflow-x: hidden;
     }
 
     /* ── Page System ───────────────────────────────────────────────────── */
-    .page { display: none; min-height: 100vh; }
+    .page { display: none; min-height: var(--screen-h); }
     .page.active { display: block; }
 
     
@@ -35,3 +35,13 @@
 .obs-banner.danger { border-color: var(--red); color: #fff; background: rgba(239, 68, 68, 0.35); }
 .obs-banner.muted { color: var(--text3); }
 .obs-detail { margin-top: 4px; font-size: 12px; color: var(--text2); min-height: 1em; }
+
+/* ── Phones / touch screens ── */
+@media (max-width: 860px), (pointer: coarse) {
+  /* 16 px text in typing boxes: iPhones zoom the whole page in for anything smaller */
+  input[type=text], input[type=password], input[type=number], input:not([type]), select, textarea,
+  .op-key, .ms-input { font-size: 16px !important; }
+  /* finger-sized buttons (about 44 px is the usual minimum) */
+  .cmd-btn, .range-btn, .nav-btn { min-height: 44px; }
+  .motor-btn { min-height: 56px; }
+}

@@ -1,4 +1,4 @@
-#page-mission { padding-top: 60px; height: 100vh; overflow: hidden; }
+#page-mission { padding-top: var(--nav-h); height: var(--screen-h); overflow: hidden; }
 #missionMap { flex: 1; min-height: 240px; cursor: crosshair; }
 #page-mission.ms-locked #missionMap { cursor: grab; }
 #page-mission.ms-locked .ms-op-only { display: none; }
