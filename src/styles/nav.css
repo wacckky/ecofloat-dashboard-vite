@@ -16,7 +16,7 @@
       font-family: 'Space Mono', monospace;
       font-size: 1rem;
       color: var(--teal);
-      letter-spacing: 2px;
+      letter-spacing: 1px;
       text-transform: uppercase;
       flex: 1;
       cursor: pointer;
@@ -52,7 +52,7 @@
       gap: 8px;
       margin-left: 20px;
       font-family: 'Space Mono', monospace;
-      font-size: 0.7rem;
+      font-size: 0.75rem;
       color: var(--text3);
     }
 
@@ -60,25 +60,22 @@
       width: 8px; height: 8px;
       border-radius: 50%;
       background: var(--green);
-      box-shadow: 0 0 8px var(--green);
-      animation: blink 2s infinite;
+      flex: none;
     }
 
-    .status-dot.offline { background: var(--red); box-shadow: 0 0 8px var(--red); animation: none; }
-
-    @keyframes blink {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.4; }
-    }
+    .status-dot.bad { background: var(--red); }
+    .status-dot.warn { background: var(--amber); }
+    #navStatus { display: block; color: var(--text); font-weight: 700; }
+    #navAge { display: block; font-size: 0.75rem; }
 
     /* ── Phone menu (☰) ─────────────────────────────────────────────── */
     .nav-toggle { display: none; }
     .nav-backdrop { display: none; }
 
-    @media (max-width: 860px) {
+    @media (max-width: 1080px) {
       nav { padding: 0 8px 0 16px; gap: 8px; }
-      .nav-logo { font-size: 0.95rem; letter-spacing: 1.5px; }
-      .nav-status { margin-left: 0; font-size: 0.62rem; }
+      .nav-logo { font-size: 0.95rem; letter-spacing: 1px; }
+      .nav-status { margin-left: 0; font-size: 0.75rem; }
 
       .nav-toggle {
         display: flex; align-items: center; justify-content: center;
@@ -109,4 +106,5 @@
         background: rgba(0,0,0,0.45);
       }
     }
+    @media (max-width: 1080px) { #navAge { display: none; } }
     @media (max-width: 340px) { #navStatus { display: none; } }   /* very narrow: keep only the dot */

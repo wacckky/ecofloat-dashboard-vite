@@ -12,9 +12,9 @@ export function obstacleView(o, at, now = Date.now()) {
   // -> { ok, left, right, leftTone, rightTone, banner, tone, detail }
   if (!o || now - at > O.staleMs || o.sonar_ok === false) {
     return { ok: false, left: '--', right: '--', leftTone: '', rightTone: '', tone: 'muted',
-      banner: 'Sonar: no data', detail: 'No distances from the boat (old firmware, sensor cable, or boat offline).' };
+      banner: 'Sonar: no data', detail: 'No distances from the boat. It may be offline, or a sensor cable is loose.' };
   }
-  const stop = o.stop_cm ?? 70, avoid = o.avoid_cm ?? 200;
+  const stop = o.stop_cm ?? 35, avoid = o.avoid_cm ?? 220;
   const fmt = (v) => (v == null ? 'clear' : `${v} cm`);
   const tone = (v) => (v == null ? 'ok' : v < stop ? 'danger' : v < avoid ? 'warn' : 'ok');
   const st = O.states[o.state] || O.states.CLEAR;
@@ -31,7 +31,7 @@ export function mountObstaclePanel(slot, { compact = false } = {}) {
   const id = `obs${uid++}`;
   const html = compact ? `
     <div class="stats-card eco-live" id="${id}">
-      <span class="card-icon">📶</span><div class="card-label">Front sonar</div>
+      <div class="card-label">Front sonar</div>
       <div class="stat-row">
         <div class="stat-box"><label>Left</label><div class="val" id="${id}L">--</div></div>
         <div class="stat-box"><label>Right</label><div class="val" id="${id}R">--</div></div>
@@ -40,7 +40,7 @@ export function mountObstaclePanel(slot, { compact = false } = {}) {
       <div class="eco-sub" id="${id}D">&nbsp;</div>
     </div>` : `
     <div class="panel-card" id="${id}">
-      <div class="panel-title">Front sonar / obstacles <div class="panel-title-dot"></div></div>
+      <div class="panel-title">Front sonar</div>
       <div class="obs-grid">
         <div><label>Left</label><b id="${id}L">--</b></div>
         <div><label>Right</label><b id="${id}R">--</b></div>

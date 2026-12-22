@@ -1,5 +1,5 @@
 import { showPage } from '../pages/router.js';
-import { setRange } from '../pages/analytics.js';
+import { initAnalytics, setRange } from '../pages/analytics.js';
 
 // One delegated listener replaces the old inline onclick attributes.
 // (Motor buttons have their own handlers on the Manual page.)
@@ -8,6 +8,7 @@ export function initEvents() {
     const page = e.target.closest('[data-page]');
     if (page) return showPage(page.dataset.page);
     const range = e.target.closest('[data-range]');
-    if (range) setRange(range.dataset.range, range);
+    if (range) return setRange(range.dataset.range);
+    if (e.target.closest('#anRetry')) initAnalytics();
   });
 }

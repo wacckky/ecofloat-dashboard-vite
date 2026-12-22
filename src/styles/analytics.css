@@ -70,38 +70,20 @@
       padding: 24px;
       position: relative;
       overflow: hidden;
-      transition: all 0.3s;
-    }
-
-    .stats-card:hover { border-color: rgba(0,200,180,0.3); box-shadow: var(--glow2); }
-
-    .stats-card::after {
-      content: '';
-      position: absolute;
-      bottom: 0; right: 0;
-      width: 80px; height: 80px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(0,200,180,0.08), transparent 70%);
-    }
-
-    .stats-card .card-icon {
-      font-size: 1.8rem;
-      margin-bottom: 12px;
-      display: block;
     }
 
     .stats-card .card-label {
       font-size: 0.75rem;
       color: var(--text3);
       text-transform: uppercase;
-      letter-spacing: 2px;
+      letter-spacing: 1px;
       font-family: 'Space Mono', monospace;
       margin-bottom: 8px;
     }
 
     .stats-card .card-value {
       font-family: 'Space Mono', monospace;
-      font-size: 2.2rem;
+      font-size: 1.7rem;
       font-weight: 700;
       color: var(--teal2);
       line-height: 1;
@@ -112,19 +94,6 @@
       font-size: 0.8rem;
       color: var(--text2);
     }
-
-    .stats-card .card-delta {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.75rem;
-      margin-top: 8px;
-      padding: 3px 8px;
-      border-radius: 99px;
-    }
-
-    .delta-up   { background: rgba(34,197,94,0.1);  color: var(--green); }
-    .delta-down { background: rgba(239,68,68,0.1);   color: var(--red); }
 
     /* Heatmap */
     .analytics-grid {
@@ -141,12 +110,12 @@
       padding: 24px;
     }
 
-    .analytics-card h3 {
+    .analytics-card h2 {
       font-size: 0.85rem;
       font-weight: 700;
       color: var(--text2);
       text-transform: uppercase;
-      letter-spacing: 2px;
+      letter-spacing: 1px;
       font-family: 'Space Mono', monospace;
       margin-bottom: 16px;
       display: flex;
@@ -154,7 +123,7 @@
       gap: 8px;
     }
 
-    .analytics-card h3::before {
+    .analytics-card h2::before {
       content: '';
       display: block;
       width: 3px; height: 14px;
@@ -165,51 +134,20 @@
     #heatmap { height: 320px; border-radius: 8px; overflow: hidden; }
 
     /* Bar chart */
-    .bar-chart {
-      display: flex;
-      align-items: flex-end;
-      gap: 6px;
-      height: 160px;
-      padding-bottom: 24px;
-      position: relative;
-    }
+    .bar-max { font-size: 0.8rem; color: var(--text2); margin-bottom: 6px; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 4px; height: 240px; border-bottom: 1px solid var(--text3); }
+    .bar-wrap { flex: 1; height: 100%; display: flex; align-items: flex-end; }
+    .bar { width: 100%; background: var(--amber); border-radius: 3px 3px 0 0; }
+    .bar-axis { display: flex; justify-content: space-between; margin-top: 6px; font-size: 0.75rem; color: var(--text2); }
 
-    .bar-chart::after {
-      content: '';
-      position: absolute;
-      bottom: 24px; left: 0; right: 0;
-      height: 1px;
-      background: var(--border);
-    }
-
-    .bar-wrap {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      height: 100%;
-      justify-content: flex-end;
-    }
-
-    .bar {
-      width: 100%;
-      border-radius: 4px 4px 0 0;
-      background: linear-gradient(180deg, var(--teal2), var(--teal));
-      opacity: 0.8;
-      transition: all 0.4s ease;
-      cursor: pointer;
-      position: relative;
-    }
-
-    .bar:hover { opacity: 1; }
-
-    .bar-label {
-      font-family: 'Space Mono', monospace;
-      font-size: 0.6rem;
-      color: var(--text3);
-      white-space: nowrap;
-    }
+    .an-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; padding: 12px 16px;
+      background: var(--bg2); border: 1px solid var(--border); border-radius: 8px; color: var(--text); }
+    .an-status[hidden] { display: none; }
+    .an-status .cmd-btn { width: auto; margin: 0; padding: 8px 18px; }
+    .an-legend { display: flex; gap: 16px; margin-top: 10px; font-size: 0.8rem; color: var(--text2); }
+    .an-legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--kind); margin-right: 6px; }
+    .kind-badge { color: var(--kind); font-weight: 700; }
+    .log-scroll { overflow-x: auto; }
 
     /* Log table */
     .log-table {
@@ -222,7 +160,7 @@
       text-align: left;
       padding: 8px 12px;
       font-family: 'Space Mono', monospace;
-      font-size: 0.65rem;
+      font-size: 0.75rem;
       color: var(--text3);
       text-transform: uppercase;
       letter-spacing: 1px;
@@ -234,15 +172,10 @@
       border-bottom: 1px solid rgba(0,200,180,0.06);
       color: var(--text2);
       font-family: 'Space Mono', monospace;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
     }
 
     .log-table tr:hover td { background: rgba(0,200,180,0.04); }
-
-    .badge-litter   { background: rgba(245,158,11,0.15); color: var(--amber); padding: 2px 8px; border-radius: 99px; font-size: 0.68rem; }
-    .badge-obstacle { background: rgba(239,68,68,0.15);  color: var(--red);   padding: 2px 8px; border-radius: 99px; font-size: 0.68rem; }
-    .conf-bar { display: flex; align-items: center; gap: 6px; }
-    .conf-fill { height: 4px; border-radius: 99px; background: var(--teal); }
 
     /* ── Tablets ── */
     @media (max-width: 900px) {
@@ -258,12 +191,11 @@
       .time-range .range-btn { flex: 1; padding: 8px 6px; }
       .stats-row { gap: 12px; margin-bottom: 16px; }
       .stats-card { padding: 18px; }
-      .stats-card .card-icon { font-size: 1.4rem; margin-bottom: 8px; }
-      .stats-card .card-value { font-size: 1.8rem; }
+      .stats-card .card-value { font-size: 1.5rem; }
       .analytics-grid { gap: 12px; margin-bottom: 16px; }
       .analytics-card { padding: 16px; }
-      .analytics-card h3 { font-size: 0.72rem; letter-spacing: 1.5px; }
+      .analytics-card h2 { font-size: 0.75rem; letter-spacing: 1px; }
       #heatmap { height: 260px; }
-      .bar-chart { gap: 2px; }
+      .bar-chart { gap: 2px; height: 180px; }
       .log-table th, .log-table td { padding: 8px; white-space: nowrap; }
     }

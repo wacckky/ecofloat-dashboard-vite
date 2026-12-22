@@ -2,7 +2,9 @@
 export const MAP_DEFAULT_CENTER = [14.5995, 120.9842];
 export const MAP_DEFAULT_ZOOM = 16;
 export const MAX_PATH_POINTS = 1000;
-export const MAX_DETECTIONS = 50;
+export const MAX_DETECTIONS = 50;       // kept in memory for the live list and map
+export const DETECTION_FETCH = 500;     // most the backend returns in one request
+export const GPS_FETCH = 1000;          // same, for GPS history
 
 export const WS_MESSAGE = {
   GPS: 'gps', SYSTEM: 'system', MOTORS: 'motors', DETECTION: 'detection', BIN: 'bin',
@@ -56,7 +58,7 @@ export function batteryView(sys) {
 }
 
 export const WS_RECONNECT = { baseMs: 1000, maxMs: 30000 };
-export const API_TIMEOUT_MS = 20000; // Render free tier cold start can take ~30 s
+export const API_TIMEOUT_MS = 60000; // Render free tier can take 50 s or more to wake up
 
 // Device presence: online if any telemetry arrived within this window (GPS is 1 Hz)
 export const DEVICE_STALE_MS = 15000;
@@ -89,8 +91,8 @@ export const MISSION_LIMITS = {
   tooCloseM: 2.0,        // GEO_TOO_CLOSE_M
   tightM: 6.0,           // the boat slows down within this distance of the wall
   gpsErrorM: 2.5,        // typical NEO-M8N error in the open
-  arriveM: 2.0,          // WP_ARRIVE_RADIUS_M
-  cruiseMps: 0.7,        // ~35 % thrust in the simulator speed model (estimate only)
+  arriveM: 3.0,          // WP_ARRIVE_RADIUS_M
+  cruiseMps: 0.37,       // measured on the creek at 35 % thrust, 8 Dec 2026
   rthTimeoutS: 300,      // RTH_TIMEOUT_S
 };
 // "Capture from boat": average the boat's GPS before saving a point

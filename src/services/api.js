@@ -1,5 +1,5 @@
 import { env } from '../config/env.js';
-import { API_TIMEOUT_MS } from '../config/constants.js';
+import { API_TIMEOUT_MS, DETECTION_FETCH } from '../config/constants.js';
 
 async function request(path) {
   const ctrl = new AbortController();
@@ -24,7 +24,7 @@ export const api = {
 // Runs all requests in parallel; one failure does not block the others.
 export async function loadInitialData() {
   const [gps, det, sys, mot, bin] = await Promise.allSettled([
-    api.gpsHistory(), api.detections(), api.systemLatest(), api.motorsLatest(), api.binLatest(),
+    api.gpsHistory(), api.detections(DETECTION_FETCH), api.systemLatest(), api.motorsLatest(), api.binLatest(),
   ]);
   const ok = (r) => (r.status === 'fulfilled' ? r.value : null);
   return { gps: ok(gps), detections: ok(det), system: ok(sys), motors: ok(mot), bin: ok(bin) };

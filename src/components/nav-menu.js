@@ -22,5 +22,5 @@ export function initNavMenu() {
   btn.addEventListener('click', () => setOpen(!nav.classList.contains('menu-open')));
   backdrop.addEventListener('pointerdown', (e) => { e.preventDefault(); e.stopPropagation(); setOpen(false); });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
-  window.matchMedia('(min-width: 861px)').addEventListener('change', (m) => { if (m.matches) setOpen(false); });
+  window.matchMedia('(min-width: 1081px)').addEventListener('change', (m) => { if (m.matches) setOpen(false); });
 }

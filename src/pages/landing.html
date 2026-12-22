@@ -4,60 +4,51 @@
 <div id="page-landing" class="page active">
 
   <section class="hero">
-    <div class="hero-tag">🌊 Capstone Project 2026</div>
-    <h1>Cleaning Rivers with<br><span class="accent">Autonomous AI</span></h1>
+    <div class="hero-tag">Capstone Project 2026</div>
+    <h1>Cleaning Rivers with <br><span class="accent">Autonomous AI</span></h1>
     <p>EcoFloat is a floating catamaran that collects litter from rivers. It spots trash with on-board AI vision, follows GPS missions, and streams live telemetry to this website.</p>
     <div class="hero-btns">
       <button class="btn-primary" data-page="ecofloat">View Live Status</button>
       <button class="btn-secondary" data-page="analytics">View Analytics</button>
     </div>
     <div class="hero-stats">
-      <div class="hero-stat">
-        <span class="num" id="statTotal">--</span>
-        <span class="lbl">Trash Detected</span>
-      </div>
-      <div class="hero-stat">
-        <span class="num" id="statDist">--</span>
-        <span class="lbl">Distance (m)</span>
-      </div>
-      <div class="hero-stat">
-        <span class="num" id="statUptime">--</span>
-        <span class="lbl">System Status</span>
-      </div>
+      <div class="hero-stat"><span class="num" id="statBoat">--</span><span class="lbl" id="statBoatL">Boat</span></div>
+      <div class="hero-stat"><span class="num" id="statTotal">--</span><span class="lbl" id="statTotalL">Litter items counted</span></div>
+      <div class="hero-stat"><span class="num" id="statSeen">--</span><span class="lbl">Last data from boat</span></div>
     </div>
   </section>
 
   <section class="features">
     <div class="section-label">What EcoFloat Does</div>
-    <div class="section-title">Integrated System for<br>River Pollution Control</div>
+    <div class="section-title">Integrated System for <br>River Pollution Control</div>
     <div class="features-grid">
       <div class="feature-card">
-        <span class="feature-icon">🤖</span>
+        <span class="feature-icon" data-icon="camera"></span>
         <h3>AI Trash Detection &amp; Counting</h3>
         <p>A YOLO model running on the Raspberry Pi 5 spots floating litter and counts each item that enters the collection bin, giving an estimated bin fill level.</p>
       </div>
       <div class="feature-card">
-        <span class="feature-icon">🛰️</span>
+        <span class="feature-icon" data-icon="route"></span>
         <h3>GPS Missions</h3>
         <p>Draw a safety fence, waypoints and a home point on the satellite map. The boat follows them with its NEO-M8N GPS and HMC5883L compass and returns home on command.</p>
       </div>
       <div class="feature-card">
-        <span class="feature-icon">📡</span>
+        <span class="feature-icon" data-icon="signal"></span>
         <h3>4G LTE Telemetry</h3>
         <p>Live data travels over MQTT (HiveMQ Cloud) on a 4G LTE link, so the boat can be watched and controlled from anywhere.</p>
       </div>
       <div class="feature-card">
-        <span class="feature-icon">🗺️</span>
+        <span class="feature-icon" data-icon="map"></span>
         <h3>Live Monitoring</h3>
         <p>This website shows the boat's position, battery, bin level, motor status and every detection on a live map, on a laptop or a phone.</p>
       </div>
       <div class="feature-card">
-        <span class="feature-icon">🛡️</span>
+        <span class="feature-icon" data-icon="shield"></span>
         <h3>Safety First</h3>
-        <p>Two waterproof ultrasonic sensors watch the water ahead, and the ESP32 motor controller stops the thrusters on its own if commands stop arriving. Emergency Stop is always one tap away.</p>
+        <p>Two waterproof ultrasonic sensors watch the water ahead, and the ESP32 motor controller stops the thrusters on its own if commands stop arriving. Emergency Stop stays on screen on every page used to watch or drive the boat.</p>
       </div>
       <div class="feature-card">
-        <span class="feature-icon">📊</span>
+        <span class="feature-icon" data-icon="chart"></span>
         <h3>Analytics &amp; Logging</h3>
         <p>Detections, GPS paths and telemetry are stored in MongoDB Atlas for history and reports.</p>
       </div>
@@ -93,7 +84,7 @@
   <section class="cta-section">
     <h2>Watch EcoFloat Live</h2>
     <p>See the boat's position, battery, bin level and detections in real time.</p>
-    <button class="btn-primary" data-page="ecofloat">View Live Status →</button>
+    <button class="btn-primary" data-page="ecofloat">View Live Status</button>
   </section>
 
 </div>

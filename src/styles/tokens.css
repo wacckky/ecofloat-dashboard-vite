@@ -10,14 +10,15 @@
       --blue:      #0ea5e9;
       --green:     #22c55e;
       --amber:     #f59e0b;
-      --red:       #ef4444;
+      --red:       #f87171;
+      --stop:      #dc2626;              /* Emergency Stop only */
       --text:      #e0f2fe;
       --text2:     #7fb3cc;
-      --text3:     #3d6a82;
+      --text3:     #7ea3b8;
       --glow:      0 0 24px rgba(0,200,180,0.25);
       --glow2:     0 0 40px rgba(0,200,180,0.15);
       --nav-h:     60px;              /* header height: every page's top spacing uses this */
       --screen-h:  100vh;             /* visible screen height (phones: see below) */
     }
     @supports (height: 100dvh) { :root { --screen-h: 100dvh; } }   /* phones: excludes the browser bars */
-    @media (max-width: 860px) { :root { --nav-h: 56px; } }
+    @media (max-width: 1080px) { :root { --nav-h: 56px; } }
