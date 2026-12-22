@@ -13,21 +13,14 @@
 
     .panel-title {
       font-family: 'Space Mono', monospace;
-      font-size: 0.65rem;
+      font-size: 0.75rem;
       color: var(--teal);
-      letter-spacing: 3px;
+      letter-spacing: 1px;
       text-transform: uppercase;
       margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-    }
-
-    .panel-title-dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: var(--teal);
-      box-shadow: 0 0 6px var(--teal);
     }
 
     .stat-row {
@@ -46,7 +39,7 @@
 
     .stat-box label {
       display: block;
-      font-size: 0.62rem;
+      font-size: 0.75rem;
       color: var(--text3);
       text-transform: uppercase;
       letter-spacing: 1px;
@@ -65,12 +58,13 @@
     .stat-box .val.danger { color: var(--red); }
 
     /* Detection log */
+    .kind-vegetation { --kind: var(--green); } .kind-obstacle { --kind: var(--red); } .kind-litter { --kind: var(--amber); }
     .detection-item {
       background: var(--bg2);
       border-radius: 6px;
       padding: 10px;
       margin-bottom: 6px;
-      border-left: 2px solid var(--amber);
+      border-left: 3px solid var(--kind, var(--amber));
       font-size: 0.75rem;
     }
 
@@ -93,7 +87,7 @@
 
     .motor-btn span {
       display: block;
-      font-size: 0.55rem;
+      font-size: 0.75rem;
       letter-spacing: 1px;
       color: var(--text3);
       margin-top: 3px;
@@ -109,7 +103,6 @@
       background: rgba(0,200,180,0.15);
       border-color: var(--teal);
       color: var(--teal2);
-      box-shadow: 0 0 12px rgba(0,200,180,0.2);
     }
 
     .motor-stop {
@@ -133,10 +126,10 @@
       margin-bottom: 3px;
     }
 
-    .detection-item .d-label { color: var(--amber); font-weight: 700; }
+    .detection-item .d-label { color: var(--kind, var(--amber)); font-weight: 700; }
     .detection-item .d-conf  { color: var(--text3); font-family: 'Space Mono', monospace; }
-    .detection-item .d-coords { color: var(--text2); font-family: 'Space Mono', monospace; font-size: 0.68rem; }
-    .detection-item .d-time   { color: var(--text3); font-size: 0.65rem; margin-top: 2px; }
+    .detection-item .d-coords { color: var(--text2); font-family: 'Space Mono', monospace; font-size: 0.75rem; }
+    .detection-item .d-time   { color: var(--text3); font-size: 0.75rem; margin-top: 2px; }
 
     .empty-state {
       color: var(--text3);
@@ -162,13 +155,13 @@
     }
 
     .cmd-home { background: rgba(14,165,233,0.15); color: var(--blue); border: 1px solid rgba(14,165,233,0.3); }
-    .cmd-stop { background: rgba(239,68,68,0.15);  color: var(--red);  border: 1px solid rgba(239,68,68,0.3); }
-    .cmd-btn:hover { filter: brightness(1.2); transform: translateY(-1px); }
+    .cmd-btn:hover { filter: brightness(1.2); }
+    .cmd-quiet { background: transparent; color: var(--text2); border: 1px solid var(--text3); }
 
     /* Progress bar */
     .progress-bar {
-      height: 4px;
-      background: var(--bg2);
+      height: 10px;
+      background: var(--bg3);
       border-radius: 99px;
       overflow: hidden;
       margin-top: 6px;
@@ -176,7 +169,7 @@
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, var(--teal), var(--blue));
+      background: var(--teal);
       border-radius: 99px;
       transition: width 0.5s ease;
     }

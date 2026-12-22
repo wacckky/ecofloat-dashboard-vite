@@ -17,11 +17,14 @@ import { initRouter } from './pages/router.js';
 import { mountApp } from './app/mount.js';
 import { initEvents } from './app/events.js';
 import { initStatusBadge } from './components/status-badge.js';
-import { initPanels, hasFix } from './components/panels.js';
+import { initPanels, hasFix, countHistory } from './components/panels.js';
+import { detectionKind } from './utils/views.js';
 import { initDetectionLog } from './components/detection-log.js';
 import { installSafetyStops } from './services/commands.js';
 import { initNavMenu } from './components/nav-menu.js';
 import { initAuth } from './services/auth.js';
+import { initStop } from './services/stop.js';
+import { mountStopBar } from './components/stop-bar.js';
 
 const ts = (x) => new Date(x.timestamp).getTime();
 const sortAsc = (a) => (a.every((x) => x.timestamp) ? [...a].sort((x, y) => ts(x) - ts(y)) : [...a].reverse());
@@ -35,6 +38,7 @@ async function hydrate() {
     patch.path = pts.map((p) => [Number(p.latitude), Number(p.longitude)]);
     if (pts.length) patch.gps = pts[pts.length - 1];
   }
+  if (Array.isArray(d.detections)) patch.history = countHistory(d.detections);
   if (Array.isArray(d.detections)) patch.detections = sortDesc(d.detections).slice(0, MAX_DETECTIONS);
   if (d.system?.status) patch.system = d.system;
   if (d.motors?.esc_status) patch.motors = d.motors;
@@ -55,7 +59,11 @@ onMessage(WS_MESSAGE.SYSTEM, (d) => setState({ system: d, fsmState: d?.fsm_state
 onMessage(WS_MESSAGE.FSM, (d) => setState({ fsmState: d?.to || '' }));
 onMessage(WS_MESSAGE.MOTORS, (d) => setState({ motors: d }));
 onMessage(WS_MESSAGE.BIN, (d) => setState({ bin: d }));
-onMessage(WS_MESSAGE.DETECTION, addDetection);
+onMessage(WS_MESSAGE.DETECTION, (d) => {
+  addDetection(d);
+  const h = getState().history;
+  if (h && detectionKind(d?.label) === 'litter') setState({ history: { ...h, litter: h.litter + 1 } });
+});
 onMessage(WS_MESSAGE.MISSION, (d) => setState({ mission: d, fsmState: d?.state || getState().fsmState }));
 onMessage(WS_MESSAGE.MISSION_PLAN, (d) => setState({ missionPlanAck: d }));
 onMessage(WS_MESSAGE.MISSION_RESULT, (d) => setState({ missionResult: d }));
@@ -64,7 +72,7 @@ onStatus((s) => { setState({ connection: s }); if (s === 'online') hydrate(); })
 
 // Motors stop when the tab is hidden, loses focus or closes (protects Manual driving; was in the old Dashboard pad)
 installSafetyStops();
-mountApp(); initNavMenu(); mountEcofloatPage(); mountManualPage(); mountMissionPage(); initEvents(); initDevice(); initHeartbeat(); initAuth();
+mountApp(); initNavMenu(); initStop(); mountStopBar(); mountEcofloatPage(); mountManualPage(); mountMissionPage(); initEvents(); initDevice(); initHeartbeat(); initAuth();
 initStatusBadge(); initPanels(); initDetectionLog();
 initRouter();
 connect();

@@ -1,86 +1,40 @@
-<!-- ══════════════════════════════════════════════════════════════════════════
-     PAGE 3 — ANALYTICS
-══════════════════════════════════════════════════════════════════════════ -->
 <div id="page-analytics" class="page">
   <div class="analytics-inner">
-
     <div class="analytics-header">
-      <div>
-        <div class="section-label">EcoFloat Analytics</div>
-        <h1>River Cleaning Report</h1>
-      </div>
-      <div class="time-range">
-        <button class="range-btn active" data-range="today">Today</button>
-        <button class="range-btn" data-range="7days">7 Days</button>
-        <button class="range-btn" data-range="30days">30 Days</button>
+      <h1>Analytics</h1>
+      <div class="time-range" role="group" aria-label="Time range">
+        <button class="range-btn active" data-range="today" aria-pressed="true">Today</button>
+        <button class="range-btn" data-range="7days" aria-pressed="false">7 days</button>
+        <button class="range-btn" data-range="30days" aria-pressed="false">30 days</button>
       </div>
     </div>
 
-    <!-- Stats cards -->
-    <div class="stats-row">
-      <div class="stats-card">
-        <span class="card-icon">🗑️</span>
-        <div class="card-label">Total Trash Detected</div>
-        <div class="card-value" id="aTotal">0</div>
-        <div class="card-unit">detection events</div>
-        <div class="card-delta delta-up" id="aTotalDelta">↑ loading...</div>
-      </div>
-      <div class="stats-card">
-        <span class="card-icon">📍</span>
-        <div class="card-label">Distance Covered</div>
-        <div class="card-value" id="aDist">0</div>
-        <div class="card-unit">metres traveled</div>
-        <div class="card-delta delta-up" id="aDistDelta">↑ loading...</div>
-      </div>
-      <div class="stats-card">
-        <span class="card-icon">🔄</span>
-        <div class="card-label">Cleaning Cycles</div>
-        <div class="card-value" id="aCycles">0</div>
-        <div class="card-unit">completed runs</div>
-        <div class="card-delta delta-up" id="aCyclesDelta">↑ loading...</div>
-      </div>
-    </div>
+    <div class="an-status" id="anStatus" role="status"><span id="anStatusT">Loading…</span>
+      <button class="cmd-btn cmd-home" id="anRetry" type="button" hidden>Retry</button></div>
 
-    <!-- Heatmap + Bar chart -->
-    <div class="analytics-grid">
-      <div class="analytics-card">
-        <h3>Trash Detection Heatmap</h3>
-        <div id="heatmap"></div>
+    <div id="anBody" hidden>
+      <div class="stats-row">
+        <div class="stats-card"><div class="card-label">Litter items counted</div>
+          <div class="card-value" id="aTotal">--</div><div class="card-unit" id="aTotalN"></div></div>
+        <div class="stats-card"><div class="card-label">Distance travelled</div>
+          <div class="card-value" id="aDist">--</div><div class="card-unit" id="aDistN"></div></div>
+        <div class="stats-card"><div class="card-label">Latest item</div>
+          <div class="card-value" id="aLast">--</div><div class="card-unit" id="aLastN"></div></div>
       </div>
-      <div class="analytics-card">
-        <h3>Detections Per Hour</h3>
-        <div class="bar-chart" id="barChart"></div>
-        <div style="display:flex;justify-content:space-between;margin-top:8px">
-          <span style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--text3)">12AM</span>
-          <span style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--text3)">6AM</span>
-          <span style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--text3)">12PM</span>
-          <span style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--text3)">6PM</span>
-          <span style="font-family:'Space Mono',monospace;font-size:0.6rem;color:var(--text3)">NOW</span>
-        </div>
-      </div>
-    </div>
 
-    <!-- Detection log table -->
-    <div class="analytics-card">
-      <h3>Detection Event Log</h3>
-      <div style="overflow-x:auto">
-        <table class="log-table">
-          <thead>
-            <tr>
-              <th>Timestamp</th>
-              <th>Type</th>
-              <th>Confidence</th>
-              <th>Latitude</th>
-              <th>Longitude</th>
-              <th>Image</th>
-            </tr>
-          </thead>
-          <tbody id="logTableBody">
-            <tr><td colspan="6" style="text-align:center;color:var(--text3);padding:24px;font-family:'Space Mono',monospace">// no detection logs yet</td></tr>
-          </tbody>
-        </table>
+      <div class="analytics-grid">
+        <div class="analytics-card"><h2>Detection map</h2><div id="heatmap"></div>
+          <div class="an-legend" id="anLegend"><span class="kind-litter">Litter</span><span class="kind-vegetation">Vegetation</span><span class="kind-obstacle">Obstacle</span></div></div>
+        <div class="analytics-card"><h2 id="barTitle">Litter items per hour</h2>
+          <div class="bar-max" id="barMax"></div>
+          <div class="bar-chart" id="barChart" role="img"></div><div class="bar-axis" id="barAxis"></div></div>
       </div>
-    </div>
 
+      <div class="analytics-card"><h2>Detection log</h2>
+        <div class="log-scroll"><table class="log-table">
+          <thead><tr><th>Time</th><th>Type</th><th>Confidence</th><th>Latitude</th><th>Longitude</th></tr></thead>
+          <tbody id="logTableBody"></tbody></table></div>
+        <div class="eco-sub" id="logNote"></div></div>
+    </div>
   </div>
 </div>

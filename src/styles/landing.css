@@ -34,9 +34,9 @@
 
     .hero-tag {
       font-family: 'Space Mono', monospace;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       color: var(--teal);
-      letter-spacing: 4px;
+      letter-spacing: 1px;
       text-transform: uppercase;
       border: 1px solid rgba(0,200,180,0.3);
       padding: 6px 16px;
@@ -47,7 +47,7 @@
     }
 
     .hero h1 {
-      font-size: clamp(2.8rem, 7vw, 5.5rem);
+      font-size: clamp(2.4rem, 5.4vw, 4.6rem);
       font-weight: 800;
       line-height: 1.05;
       margin-bottom: 24px;
@@ -91,7 +91,6 @@
     }
 
     .btn-primary:hover {
-      transform: translateY(-2px);
       box-shadow: 0 8px 24px rgba(0,200,180,0.3);
     }
 
@@ -110,7 +109,6 @@
 
     .btn-secondary:hover {
       background: rgba(0,200,180,0.15);
-      transform: translateY(-2px);
     }
 
     /* Stats row */
@@ -121,7 +119,7 @@
       animation: fadeUp 0.6s 0.4s ease both;
     }
 
-    .hero-stat { text-align: center; }
+    .hero-stat { text-align: center; max-width: 220px; }
 
     .hero-stat .num {
       font-family: 'Space Mono', monospace;
@@ -147,9 +145,9 @@
 
     .section-label {
       font-family: 'Space Mono', monospace;
-      font-size: 0.7rem;
+      font-size: 0.75rem;
       color: var(--teal);
-      letter-spacing: 4px;
+      letter-spacing: 1px;
       text-transform: uppercase;
       margin-bottom: 16px;
     }
@@ -177,24 +175,9 @@
       overflow: hidden;
     }
 
-    .feature-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, transparent, var(--teal), transparent);
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
-
-    @media (hover: hover) {            /* lift on hover only with a mouse (no jumping cards on phones) */
-      .feature-card:hover { border-color: rgba(0,200,180,0.3); transform: translateY(-4px); box-shadow: var(--glow2); }
-      .feature-card:hover::before { opacity: 1; }
-    }
-
     .feature-icon {
-      font-size: 2rem;
-      margin-bottom: 16px;
+      color: var(--teal);
+      margin-bottom: 14px;
       display: block;
     }
 
@@ -268,7 +251,7 @@
     /* ── Phones ──────────────────────────────────────────────────────── */
     @media (max-width: 600px) {
       .hero { min-height: 0; padding: 40px 20px 48px; }
-      .hero-tag { font-size: 0.62rem; letter-spacing: 2.5px; padding: 6px 12px; margin-bottom: 20px; }
+      .hero-tag { font-size: 0.75rem; letter-spacing: 1px; padding: 6px 12px; margin-bottom: 20px; }
       .hero h1 { font-size: clamp(1.7rem, 7.6vw, 2.6rem); line-height: 1.1; margin-bottom: 16px; }
       .hero p { font-size: 0.98rem; line-height: 1.6; margin-bottom: 28px; }
 
@@ -279,11 +262,11 @@
         display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 8px; width: 100%; max-width: 380px; margin-top: 36px;
       }
-      .hero-stat .num { font-size: 1.3rem; overflow-wrap: anywhere; }
-      .hero-stat .lbl { font-size: 0.6rem; letter-spacing: 0.5px; }
+      .hero-stat .num { font-size: 1.1rem; }
+      .hero-stat .lbl { font-size: 0.75rem; letter-spacing: 0.5px; }
 
       .features { padding: 48px 20px; }
-      .section-label { font-size: 0.62rem; letter-spacing: 3px; margin-bottom: 10px; }
+      .section-label { font-size: 0.75rem; letter-spacing: 1px; margin-bottom: 10px; }
       .section-title { font-size: 1.35rem; margin-bottom: 24px; }
       .section-title br { display: none; }   /* let the heading wrap naturally */
       .feature-card { padding: 20px; }
@@ -292,7 +275,7 @@
       .tech-section { padding: 44px 20px; }
       .tech-title { font-size: 1.3rem; }
       .tech-grid { gap: 8px; margin-top: 20px; }
-      .tech-pill { padding: 6px 12px; font-size: 0.66rem; letter-spacing: 0.5px; }
+      .tech-pill { padding: 6px 12px; font-size: 0.75rem; letter-spacing: 0.5px; }
 
       .cta-section { padding: 52px 20px 64px; }
       .cta-section h2 { font-size: 1.45rem; }

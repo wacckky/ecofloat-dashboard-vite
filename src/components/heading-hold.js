@@ -11,7 +11,7 @@ import { HEADING_HOLD as H } from '../config/constants.js';
 
 const HTML = `
 <div class="panel-card" id="hhCard">
-  <div class="panel-title">Heading hold (L1) <div class="panel-title-dot"></div></div>
+  <div class="panel-title">Heading hold</div>
   <div class="hh-grid">
     <div><label>Target</label><b id="hhTarget">--</b></div>
     <div><label>Error</label><b id="hhErr">--</b></div>
@@ -25,14 +25,14 @@ const HTML = `
   <div class="hh-row">
     <label for="hhDur">Duration</label>
     <select id="hhDur" class="ms-input hh-select">${H.durations.map((d) =>
-      `<option value="${d}" ${d === H.durationDefault ? 'selected' : ''}>${d} s${d === 60 ? ' (FR-4 test)' : ''}</option>`).join('')}</select>
+      `<option value="${d}" ${d === H.durationDefault ? 'selected' : ''}>${d} s</option>`).join('')}</select>
   </div>
-  <button class="cmd-btn ms-go" id="hhStart">🧭 Hold current heading</button>
+  <button class="cmd-btn ms-go" id="hhStart">Hold current heading</button>
   <div class="ms-row">
-    <button class="cmd-btn cmd-home" id="hhLeft">◀ −${H.stepDeg}°</button>
-    <button class="cmd-btn cmd-home" id="hhRight">+${H.stepDeg}° ▶</button>
+    <button class="cmd-btn cmd-home" id="hhLeft">−${H.stepDeg}°</button>
+    <button class="cmd-btn cmd-home" id="hhRight">+${H.stepDeg}°</button>
   </div>
-  <button class="cmd-btn cmd-home" id="hhStop">■ Stop hold</button>
+  <button class="cmd-btn cmd-home" id="hhStop">Stop hold</button>
   <ul class="ms-checks" id="hhMsg"></ul>
 </div>`;
 
@@ -51,8 +51,8 @@ function render(s) {
   $('hhLeft').disabled = $('hhRight').disabled = $('hhStop').disabled = !op || !online || !holding;
 
   const msg = [];
-  if (!op) msg.push(li('warn', 'Unlock with the operator key (Link check panel) to use heading hold.'));
-  else if (!m) msg.push(li('warn', 'No status from the boat yet (is run_boat running?).'));
+  if (!op) msg.push(li('warn', 'Unlock with the operator key to use heading hold.'));
+  else if (!m) msg.push(li('warn', 'No status from the boat yet. Is the boat program running?'));
   else if (holding) msg.push(li('ok', 'Holding. Touching the joystick or keys cancels it.'));
   else {
     (m.hold_blockers || []).forEach((b) => msg.push(li('bad', b)));

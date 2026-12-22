@@ -1,20 +1,19 @@
 import { subscribe, getState } from '../store/store.js';
-import { $ } from '../utils/dom.js';
 import { unlock, lock } from '../services/auth.js';
 import { stopAll } from '../services/commands.js';
 
 // The "enter operator key" box. Reusable: one on Manual Control, one on the Mission planner.
+let uid = 0;
 export function mountOperatorLock(target, where = 'append') {
-  const box = document.createElement('div');
-  box.style.cssText = 'margin:10px 0;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--bg2)';
+  const box = document.createElement('div'), id = `opKey${uid++}`;
+  box.className = 'op-box';
   box.innerHTML = `
-    <div class="op-msg" style="font-family:'Space Mono',monospace;font-size:0.68rem;margin-bottom:8px"></div>
-    <div class="op-form" style="display:flex;gap:6px">
-      <input class="op-key" type="password" placeholder="Operator key" autocomplete="off"
-        style="flex:1;min-width:0;background:var(--bg3);border:1px solid var(--border);border-radius:6px;color:var(--text);padding:6px 8px;font-family:'Space Mono',monospace;font-size:0.72rem">
-      <button class="op-unlock cmd-btn cmd-home" style="width:auto;margin:0;padding:6px 12px">Unlock</button>
+    <label class="op-msg" for="${id}"></label>
+    <div class="op-form">
+      <input class="op-key" id="${id}" type="password" placeholder="Operator key" autocomplete="off">
+      <button type="button" class="op-unlock cmd-btn cmd-home">Unlock</button>
     </div>
-    <button class="op-lock cmd-btn cmd-stop" style="margin:0;display:none">Lock controls</button>`;
+    <button type="button" class="op-lock cmd-btn cmd-quiet">Lock</button>`;
   where === 'after' ? target.after(box) : target.append(box);
 
   const q = (c) => box.querySelector(c);
@@ -25,12 +24,11 @@ export function mountOperatorLock(target, where = 'append') {
 
   const render = (s) => {
     const u = s.operator === 'unlocked';
-    q('.op-form').style.display = u ? 'none' : 'flex';
-    q('.op-lock').style.display = u ? 'block' : 'none';
+    box.classList.toggle('unlocked', u);
     const msg = q('.op-msg');
-    msg.style.color = u ? 'var(--green)' : s.authError ? 'var(--red)' : 'var(--text3)';
-    msg.textContent = u ? '🔓 OPERATOR MODE' : s.operator === 'checking' ? 'CHECKING KEY…'
-      : s.authError ? `🔒 ${s.authError.toUpperCase()}` : '🔒 VIEW ONLY: enter key to drive';
+    msg.className = `op-msg ${u ? 'ok' : s.authError ? 'bad' : ''}`;
+    msg.textContent = u ? 'Operator mode' : s.operator === 'checking' ? 'Checking key…'
+      : s.authError ? `${s.authError}. Try again.` : 'View only. Enter the operator key to control the boat.';
   };
   subscribe((s, keys) => { if (keys.includes('operator') || keys.includes('authError')) render(s); });
   render(getState());

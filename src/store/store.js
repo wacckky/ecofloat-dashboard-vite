@@ -4,8 +4,9 @@ const state = {
   connection: 'connecting', // connecting | online | offline
   operator: 'locked', authError: '', heartbeat: { status: 'idle' }, deviceStatus: 'unknown', lastSeen: null, lastWillOffline: false,
   simulated: false, deviceId: '', fsmState: '', gps: null, system: null, motors: null, bin: null,
-  path: [], detections: [],
+  path: [], detections: [], history: null,   // history = { litter, full } counted from the stored records
   mission: null, missionPlanAck: null, missionResult: null,   // mission planner (telemetry/mission, mission_plan, backend reply)
+  stop: { phase: 'idle', at: 0 },                               // Emergency Stop feedback (services/stop.js)
   obstacle: null, obstacleAt: 0,                               // front sonars + avoidance (telemetry/obstacle)
 };
 const listeners = new Set();

@@ -4,6 +4,7 @@
     html { scroll-behavior: smooth; }
 
     body {
+      font-variant-numeric: lining-nums;
       font-family: 'Syne', sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -23,7 +24,7 @@
 
 /* ── Front sonar / obstacles (obstacle-panel.js) ── */
 .obs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 8px; }
-.obs-grid label { display: block; font-size: 11px; color: var(--text2); }
+.obs-grid label { display: block; font-size: 12px; color: var(--text2); }
 .obs-val { font-size: 20px; }
 .obs-val.ok, .val.ok { color: var(--green); }
 .obs-val.warn, .val.warn { color: var(--amber); }
@@ -45,3 +46,38 @@
   .cmd-btn, .range-btn, .nav-btn { min-height: 44px; }
   .motor-btn { min-height: 56px; }
 }
+
+/* ── Emergency Stop (stop-bar.js) ── */
+#stopBar { display: none; position: fixed; z-index: 1002; }
+.has-stop #stopBar { display: block; }
+#stopBtn { background: var(--stop); color: #fff; border: 2px solid #fff; border-radius: 8px; cursor: pointer; touch-action: manipulation;
+  font: 700 0.95rem 'Syne', sans-serif; padding: 0 16px; height: 44px; white-space: nowrap; user-select: none; -webkit-user-select: none; }
+#stopBtn:hover { background: #b91c1c; } #stopBtn:active { background: #991b1b; }
+#stopMsg { position: fixed; z-index: 1003; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between;
+  padding: 12px 14px; border-radius: 8px; border: 2px solid; background: var(--bg2); box-shadow: 0 8px 24px rgba(0,0,0,.6); }
+#stopMsg[hidden] { display: none; }
+#stopMsg b, #stopMsg span { display: block; } #stopMsg b { font-size: 1.05rem; } #stopMsg span { font-size: 0.9rem; color: var(--text); margin-top: 2px; }
+.stop-bad { border-color: var(--red) !important; background: #450a0a !important; } .stop-bad b { color: #fff; }
+.stop-warn { border-color: var(--amber) !important; } .stop-warn b { color: var(--amber); }
+.stop-good { border-color: var(--green) !important; } .stop-good b { color: var(--green); }
+#stopMsgX { background: none; border: none; color: var(--text); font-size: 1rem; min-width: 32px; min-height: 32px; cursor: pointer; }
+@media (min-width: 1081px) {
+  #stopBar { top: 8px; right: 24px; }
+  #stopBtn { width: 190px; padding: 0; font-size: 0.88rem; }
+  .has-stop nav { padding-right: 232px; }
+  #stopMsg { top: calc(var(--nav-h) + 10px); right: 24px; width: 380px; }
+}
+@media (max-width: 1080px) {
+  #stopBar { left: 0; right: 0; bottom: 0; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); background: rgba(2,11,18,.95); border-top: 1px solid var(--border); }
+  #stopBtn { width: 100%; height: 52px; font-size: 1.05rem; }
+  .has-stop .page.active { padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
+  #stopMsg { left: 12px; right: 12px; bottom: calc(78px + env(safe-area-inset-bottom)); }
+}
+body:not(.has-stop) #stopMsg { top: auto; bottom: 16px; }   /* pages without the Stop button: keep clear of their controls */
+button, input, select { font-variant-numeric: inherit; }
+/* ── Accessibility ── */
+:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.icon { width: 30px; height: 30px; display: block; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+.leaflet-container { isolation: isolate; z-index: 0; }   /* map buttons never cover the header or the Stop button */

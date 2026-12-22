@@ -3,14 +3,16 @@
   min-height: var(--screen-h);
   background: radial-gradient(ellipse 70% 40% at 80% 10%, rgba(14,165,233,0.06) 0%, transparent 60%), var(--bg);
 }
-.eco-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 24px; }
-.eco-grid.eco-stale .eco-live { opacity: 0.45; }   /* last known values, not live */
-.eco-big { font-family: 'Space Mono', monospace; font-size: 1.7rem; font-weight: 700; line-height: 1.15; margin-bottom: 6px; color: var(--teal2); }
-.eco-sub { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--text2); }
+.eco-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+.eco-grid .stats-card { grid-column: span 2; padding: 18px 20px; }
+.eco-grid .stats-card.eco-half { grid-column: span 3; }
+@media (max-width: 1000px) { .eco-grid .stats-card, .eco-grid .stats-card.eco-half { grid-column: span 3; } .eco-grid .stats-card:last-child { grid-column: 1 / -1; } }
+.eco-stale .eco-live .val, .eco-stale .eco-live .progress-bar, .eco-stale .st-tile:not(#stBoat) .st-value { opacity: 0.45; }   /* last known values, not live */
+.eco-sub { font-size: 0.8rem; color: var(--text2); }
 #simBanner {
   display: none; position: fixed; top: var(--nav-h); left: 50%; transform: translateX(-50%); z-index: 900;
   background: rgba(245,158,11,0.15); border: 1px solid var(--amber); color: var(--amber);
-  font-family: 'Space Mono', monospace; font-size: 0.68rem; letter-spacing: 1px;
+  font-family: 'Space Mono', monospace; font-size: 0.75rem; letter-spacing: 1px;
   padding: 4px 14px; border-radius: 0 0 8px 8px; backdrop-filter: blur(8px);
 }
 .drone-arrow { width: 36px; height: 36px; transition: transform 0.4s linear; filter: drop-shadow(0 2px 6px rgba(0,0,0,0.6)); }
@@ -29,8 +31,23 @@
   .eco-log { max-height: 320px; }
 }
 @media (max-width: 600px) {
-  .eco-grid { grid-template-columns: 1fr; gap: 12px; }
-  .eco-big { font-size: 1.4rem; }
-  #ecoMap { height: 260px; }
+  .eco-grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .eco-grid .stats-card, .eco-grid .stats-card.eco-half, .eco-grid .stats-card:last-child { grid-column: 1; }
+    #ecoMap { height: 260px; }
   #simBanner { width: max-content; max-width: 92vw; text-align: center; }
 }
+
+/* status strip: the five things to check first */
+.st-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.st-tile { background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+.st-label { font-size: 0.8rem; color: var(--text2); margin-bottom: 4px; }
+.st-value { font-size: 1.15rem; font-weight: 700; color: var(--text); line-height: 1.25; }
+.st-note { font-size: 0.8rem; color: var(--text2); margin-top: 4px; }
+.st-tile[data-tone=good] .st-value { color: var(--green); }
+.st-tile[data-tone=warn] { border-color: var(--amber); } .st-tile[data-tone=warn] .st-value { color: var(--amber); }
+.st-tile[data-tone=bad] { border-color: var(--red); } .st-tile[data-tone=bad] .st-value { color: var(--red); }
+.map-follow { background: var(--bg2); color: var(--text); border: 1px solid var(--text3); border-radius: 6px; padding: 8px 12px; font: 600 0.8rem 'Syne', sans-serif; cursor: pointer; min-height: 36px; }
+.map-follow[aria-pressed=true] { background: var(--teal); color: var(--bg); border-color: var(--teal); }
+@media (max-width: 1000px) { .st-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .st-strip { grid-template-columns: 1fr 1fr; gap: 8px; } #stBoat { grid-column: 1 / -1; } .st-tile { padding: 10px 12px; } }
+.stat-row.stat-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }

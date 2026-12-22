@@ -3,13 +3,15 @@ import { $, set } from '../utils/dom.js';
 import { isOperator } from '../services/auth.js';
 import { reconnectNow } from '../services/websocket.js';
 import { requestHeartbeat } from '../services/heartbeat.js';
-import { setMotor, emergencyStop, stopAll, returnHome } from '../services/commands.js';
+import { setMotor, stopAll, returnHome } from '../services/commands.js';
 import { setThrusters, stopThrusters } from '../services/thrusters.js';
 import { mixJoystick } from '../utils/drive-math.js';
 import { createLiveMap } from '../components/live-map.js';
 import { mountOperatorLock } from '../components/operator-lock.js';
 import { mountHeadingHold } from '../components/heading-hold.js';
 import { mountObstaclePanel } from '../components/obstacle-panel.js';
+import { renderStale } from '../components/stale.js';
+import { fmtThrust } from '../utils/views.js';
 import { MISSION_STATE, MOTOR_CMD } from '../config/constants.js';
 
 const PAGE = `
@@ -17,15 +19,8 @@ const PAGE = `
  <div class="mc-layout">
   <div class="mc-controls">
     <div class="panel-card">
-      <div class="panel-title">Link check <div class="panel-title-dot"></div></div>
-      <div class="mc-hb" id="mcSession">--</div>
-      <button class="cmd-btn cmd-home" id="mcConnect">Connect to EcoFloat</button>
-      <div class="mc-hb" id="mcHbText">Heartbeat: not checked yet</div>
-      <button class="cmd-btn cmd-home" id="mcHeartbeat">Request device heartbeat</button>
+      <div class="panel-title">Drive</div>
       <div id="mcOpSlot"></div>
-    </div>
-    <div class="panel-card">
-      <div class="panel-title">Controller <div class="panel-title-dot"></div></div>
       <div class="time-range mc-tabs">
         <button class="range-btn active" data-mc-mode="keys">Keyboard</button>
         <button class="range-btn" data-mc-mode="joystick">Joystick</button>
@@ -47,8 +42,8 @@ const PAGE = `
         </div>
         <div class="mc-mode" data-mode-panel="thrusters">
           <div class="mc-th">
-            <button class="motor-btn" id="thL" data-th="l">◄ LEFT THRUSTER<br><span>HOLD · KEY A</span></button>
-            <button class="motor-btn" id="thR" data-th="r">RIGHT THRUSTER ►<br><span>HOLD · KEY D</span></button>
+            <button class="motor-btn" id="thL" data-th="l">LEFT THRUSTER<br><span>HOLD · KEY A</span></button>
+            <button class="motor-btn" id="thR" data-th="r">RIGHT THRUSTER<br><span>HOLD · KEY D</span></button>
           </div>
         </div>
         <div class="mc-power" id="mcPowerRow">
@@ -56,21 +51,28 @@ const PAGE = `
           <input type="range" id="mcPower" min="10" max="100" step="5" value="50">
         </div>
       </div>
-      <button class="cmd-btn cmd-stop" id="mcEstop" style="margin-top:12px">🛑 Emergency Stop</button>
-      <button class="cmd-btn cmd-home" id="mcRth" title="Operator only: the boat drives back to its home point">🏠 Return to Home</button>
+      <button class="cmd-btn cmd-home" id="mcRth" style="margin-top:12px" title="Operator only: the boat drives back to its home point">Return home</button>
       <div class="mc-hint" id="mcHint"></div>
     </div>
     <div id="mcObsSlot"></div>
     <div id="mcHoldSlot"></div>
+    <details class="panel-card">
+      <summary class="panel-title">Connection check</summary>
+      <div class="mc-hb" id="mcSession">--</div>
+      <button class="cmd-btn cmd-home" id="mcConnect">Reconnect</button>
+      <div class="mc-hb" id="mcHbText">--</div>
+      <button class="cmd-btn cmd-home" id="mcHeartbeat">Check if the boat answers</button>
+    </details>
   </div>
   <div class="mc-map-col">
     <div id="manualMap"></div>
-    <div class="mc-strip">
+    <div class="mc-stale" id="mcStale" hidden></div>
+    <div class="mc-strip" id="mcStrip">
       <div class="stat-box"><label>State</label><div class="val" id="mcState">--</div></div>
       <div class="stat-box"><label>Battery</label><div class="val" id="mcBat">--</div></div>
       <div class="stat-box"><label>Heading</label><div class="val" id="mcHead">--</div></div>
       <div class="stat-box"><label>Speed</label><div class="val" id="mcSpeed">--</div></div>
-      <div class="stat-box"><label>Motors L / R</label><div class="val" id="mcMotors">--</div></div>
+      <div class="stat-box mc-hide-s"><label>Thrust L / R</label><div class="val" id="mcMotors">--</div></div>
     </div>
   </div>
  </div>
@@ -97,7 +99,7 @@ function hint(msg, warn) {
 }
 function allowed() {
   if (isOperator()) return true;
-  hint('🔒 Unlock controls with the operator key first', true);
+  hint('Unlock with the operator key first', true);
   return false;
 }
 
@@ -143,7 +145,7 @@ function setMode(m) {
   halt();
   mode = m;
   document.querySelectorAll('[data-mode-panel]').forEach((p) => p.classList.toggle('active', p.dataset.modePanel === m));
-  document.querySelectorAll('[data-mc-mode]').forEach((b) => b.classList.toggle('active', b.dataset.mcMode === m));
+  document.querySelectorAll('[data-mc-mode]').forEach((b) => { b.classList.toggle('active', b.dataset.mcMode === m); b.setAttribute('aria-pressed', String(b.dataset.mcMode === m)); });
   $('mcPowerRow').style.display = m === 'keys' ? 'none' : 'block';   // keyboard mode uses the Pi's own speeds
   hint(HINTS[m]);
 }
@@ -151,7 +153,7 @@ function setMode(m) {
 function wire() {
   $('mcConnect').addEventListener('click', reconnectNow);
   $('mcHeartbeat').addEventListener('click', requestHeartbeat);
-  $('mcEstop').addEventListener('click', () => { halt(); emergencyStop(); });
+  document.addEventListener('ecofloat:stop', halt);        // the Emergency Stop button (stop-bar.js)
   $('mcRth').addEventListener('click', () => {      // same as the Mission page's Return home
     if (!allowed()) return;
     if (confirm('Send the boat home?')) returnHome();
@@ -211,32 +213,31 @@ function wire() {
 function render(s) {
   // Link check
   const online = s.connection === 'online';
-  set('mcSession', online ? '✓ Session active (dashboard ↔ backend)'
-    : s.connection === 'connecting' ? '… Connecting to backend' : '✗ No session, retrying automatically');
+  set('mcSession', online ? 'Server: connected' : s.connection === 'connecting' ? 'Server: connecting…' : 'Server: not connected, retrying by itself');
   $('mcConnect').disabled = online;
-  $('mcConnect').textContent = online ? '✓ Connected to EcoFloat backend' : 'Connect to EcoFloat';
   const hb = s.heartbeat;
   const t = hb.timestamp && !Number.isNaN(Date.parse(hb.timestamp)) ? new Date(hb.timestamp).toLocaleTimeString() : hb.timestamp;
   set('mcHbText', {
-    idle: 'Heartbeat: not checked yet',
-    waiting: 'Heartbeat: waiting for EcoFloat…',
-    ok: `✓ Heartbeat received\nDevice: ${hb.deviceId || '?'}\nState: ${hb.state || '?'}\nTimestamp: ${t || '?'}\nRound trip: ${hb.rttMs} ms`,
-    timeout: '✗ No reply in 5 s. Is EcoFloat powered and online?',
-    unreachable: '✗ The backend could not reach the MQTT broker',
+    idle: 'Boat: not checked yet',
+    waiting: 'Boat: waiting for an answer…',
+    ok: `Boat answered in ${hb.rttMs} ms\nState: ${MISSION_STATE[hb.state]?.label || hb.state || '?'}\nTime: ${t || '?'}`,
+    timeout: 'Boat: no answer in 5 s. Is it powered and online?',
+    unreachable: 'The server could not reach the boat network',
   }[hb.status]);
   $('mcHeartbeat').disabled = !online || hb.status === 'waiting';
   $('mcRth').disabled = !online;
   $('mcPad').classList.toggle('mc-locked', !isOperator());
 
   // Live strip
+  renderStale('mc');
   const m = MISSION_STATE[s.fsmState];
   set('mcState', m ? m.label : '--');
   const g = s.gps, sys = s.system, mot = s.motors;
   set('mcBat', sys?.battery_percent != null ? `${Math.round(sys.battery_percent)}%`
-    : sys?.battery_voltage != null ? `${Number(sys.battery_voltage).toFixed(1)} V` : 'not measured');
+    : sys?.battery_voltage != null ? `${Number(sys.battery_voltage).toFixed(2)} V` : 'not measured');
   set('mcHead', g && g.heading != null && g.heading_valid !== false ? `${Number(g.heading).toFixed(0)}°` : '--');
   set('mcSpeed', g ? `${Number(g.speed || 0).toFixed(1)} m/s` : '--');
-  set('mcMotors', mot ? `${mot.motor_left_throttle} / ${mot.motor_right_throttle}` : '--');
+  set('mcMotors', mot ? `${fmtThrust(mot.motor_left_throttle)} / ${fmtThrust(mot.motor_right_throttle)}` : '--');
 }
 
 export function mountManualPage() {
@@ -249,6 +250,7 @@ export function mountManualPage() {
   manualMap.init();
   wire();
   subscribe(render);
+  setInterval(() => renderStale('mc'), 1000);
   render(getState());
   setMode('keys');
 }

@@ -8,10 +8,11 @@ import { $, set } from '../utils/dom.js';
 import { escapeHtml } from '../utils/format.js';
 import { haversine } from '../utils/geo.js';
 import { isOperator } from '../services/auth.js';
-import { emergencyStop, returnHome } from '../services/commands.js';
+import { returnHome } from '../services/commands.js';
 import { checkPlan, emptyPlan, newPlanId, parsePlanFile, planForBoat, uploadPlan, startMission, abortMission } from '../services/mission.js';
 import { mountOperatorLock } from '../components/operator-lock.js';
 import { hasFix } from '../components/panels.js';
+import { renderStale } from '../components/stale.js';
 import { CAPTURE, MAP_DEFAULT_CENTER, MAP_DEFAULT_ZOOM, MISSION_STATE, TILES } from '../config/constants.js';
 
 const DRAFT_KEY = 'ecofloat_mission_draft';
@@ -26,7 +27,7 @@ const PAGE = `
  <div class="mc-layout">
   <div class="mc-controls">
     <div class="panel-card">
-      <div class="panel-title">Mission planner <div class="panel-title-dot"></div></div>
+      <div class="panel-title">Mission planner</div>
       <div id="msOpSlot"></div>
       <div class="ms-viewer" id="msViewer">The planner is for the operator only. You can watch the mission status below.</div>
     </div>
@@ -35,7 +36,7 @@ const PAGE = `
     <div class="ms-op-only">
       <div class="panel-card">
         <div class="panel-title">1 · Draw the plan</div>
-        <input id="msName" class="ms-input" maxlength="60" placeholder="Plan name (e.g. pool test 1)">
+        <input id="msName" class="ms-input" aria-label="Plan name" maxlength="60" placeholder="Plan name (e.g. pool test 1)">
         <div class="time-range mc-tabs">
           <button class="range-btn active" data-ms-mode="fence">Fence <b id="msNF">0</b></button>
           <button class="range-btn" data-ms-mode="waypoints">Waypoints <b id="msNW">0</b></button>
@@ -48,7 +49,7 @@ const PAGE = `
           <button class="cmd-btn cmd-home" id="msUndo">Undo last</button>
           <button class="cmd-btn cmd-home" id="msClear">Clear this list</button>
         </div>
-        <button class="cmd-btn cmd-home" id="msCapture">📍 Capture from boat (30 s GPS average)</button>
+        <button class="cmd-btn cmd-home" id="msCapture">Capture from boat (30 s GPS average)</button>
         <div class="mc-hint" id="msCaptureMsg"></div>
       </div>
 
@@ -59,15 +60,15 @@ const PAGE = `
 
       <div class="panel-card">
         <div class="panel-title">3 · Send and run</div>
-        <button class="cmd-btn cmd-home" id="msSend">⬆ Send plan to boat</button>
+        <button class="cmd-btn cmd-home" id="msSend">Send plan to boat</button>
         <div class="mc-hb" id="msSendMsg">Not sent yet.</div>
-        <button class="cmd-btn ms-go" id="msStart">▶ Start mission</button>
+        <button class="cmd-btn ms-go" id="msStart">Start mission</button>
         <ul class="ms-checks" id="msBlockers"></ul>
         <div class="ms-row">
-          <button class="cmd-btn cmd-home" id="msAbort">Abort → go home</button>
-          <button class="cmd-btn cmd-home" id="msHold">Abort → stop here</button>
+          <button class="cmd-btn cmd-home" id="msAbort">Abort: go home</button>
+          <button class="cmd-btn cmd-home" id="msHold">Abort: stop here</button>
         </div>
-        <button class="cmd-btn cmd-home" id="msRth">🏠 Return home</button>
+        <button class="cmd-btn cmd-home" id="msRth">Return home</button>
       </div>
 
       <div class="panel-card">
@@ -78,16 +79,15 @@ const PAGE = `
           <input type="file" id="msImport" accept=".json,application/json" hidden>
         </div>
         <button class="cmd-btn cmd-home" id="msNew">New empty plan</button>
-        <div class="mc-hint">The draft is kept in this browser. Export it to share with the team or to load on the Pi
-          (<code>python3 -m app.run_boat --plan file.json</code>).</div>
+        <div class="mc-hint">The draft is kept in this browser. Export it to share with the team.</div>
       </div>
     </div>
 
-    <button class="cmd-btn cmd-stop" id="msEstop">🛑 Emergency Stop</button>
   </div>
   <div class="mc-map-col">
     <div id="missionMap"></div>
-    <div class="mc-strip">
+    <div class="mc-stale" id="msStale" hidden></div>
+    <div class="mc-strip" id="msStrip">
       <div class="stat-box"><label>Mission</label><div class="val" id="msState">--</div></div>
       <div class="stat-box"><label>Waypoint</label><div class="val" id="msWp">--</div></div>
       <div class="stat-box"><label>Distance</label><div class="val" id="msDist">--</div></div>
@@ -242,9 +242,9 @@ function renderEditor() {
 
   const pts = mode === 'fence' ? plan.fence : mode === 'waypoints' ? plan.waypoints : (plan.home ? [plan.home] : []);
   $('msList').innerHTML = pts.map((q, i) => `<li><span>${mode === 'home' ? 'Home' : i + 1} · ${q[0].toFixed(6)}, ${q[1].toFixed(6)}</span>`
-    + `<span>${mode === 'waypoints' && i > 0 ? `<button class="ms-x ms-up" data-ms-up="${i}" title="Visit earlier">↑</button>` : ''}`
-    + `<button class="ms-x" data-ms-del="${i}" title="Delete">✕</button></span></li>`).join('') || '<li class="ms-empty">No points yet.</li>';
-  $('msCapture').textContent = capture ? '✕ Cancel capture' : '📍 Capture from boat (30 s GPS average)';
+    + `<span>${mode === 'waypoints' && i > 0 ? `<button class="ms-x ms-up" data-ms-up="${i}" title="Visit earlier" aria-label="Move point ${i + 1} earlier">↑</button>` : ''}`
+    + `<button class="ms-x" data-ms-del="${i}" title="Delete" aria-label="Delete point ${i + 1}">✕</button></span></li>`).join('') || '<li class="ms-empty">No points yet.</li>';
+  $('msCapture').textContent = capture ? 'Cancel capture' : 'Capture from boat (30 s GPS average)';
 
   const ck = checkPlan(plan);
   $('msChecks').innerHTML = ck.errors.map((t) => li('bad', t)).join('') + ck.warnings.map((t) => li('warn', t)).join('')
@@ -261,7 +261,7 @@ function renderBoatButtons(s) {
   $('msAbort').disabled = $('msHold').disabled = !op || !online || !running;
   $('msRth').disabled = !op || !online;
   const b = [];
-  if (!m) b.push(li('warn', 'No mission status from the boat yet (is run_boat running?).'));
+  if (!m) b.push(li('warn', 'No mission status from the boat yet. Is the boat program running?'));
   else {
     if (!boatHasIt) b.push(li('warn', m.plan ? `The boat has a different plan ("${m.plan.name || m.plan.id}"). Send this one first.` : 'The boat has no plan yet. Send this one first.'));
     (m.start_blockers || []).filter((x) => x !== 'no plan loaded').forEach((x) => b.push(li('bad', x)));
@@ -343,7 +343,6 @@ function wire() {
   $('msAbort').addEventListener('click', () => abortMission(true));
   $('msHold').addEventListener('click', () => abortMission(false));
   $('msRth').addEventListener('click', () => { if (confirm('Send the boat home?')) returnHome(); });
-  $('msEstop').addEventListener('click', emergencyStop);
   $('msExport').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(planForBoat(plan), null, 1)], { type: 'application/json' });
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `${(plan.name || 'mission').replace(/\W+/g, '_')}.json` });
@@ -373,6 +372,7 @@ export function mountMissionPage() {
   mountObstaclePanel($('msObsSlot'));
   wire();
   subscribe((s, keys) => {
+    if (keys.some((k) => ['connection', 'deviceStatus'].includes(k))) renderStale('ms');
     if (keys.includes('gps')) onGpsForCapture(s.gps);
     if (keys.includes('operator')) { draw(); renderEditor(); }
     if (keys.some((k) => ['mission', 'connection'].includes(k))) renderBoatButtons(s);
@@ -382,6 +382,8 @@ export function mountMissionPage() {
   });
   renderEditor();
   renderLive(getState());
+  renderStale('ms');
+  setInterval(() => renderStale('ms'), 1000);
 }
 
 export const ensureMissionMap = () => ensure();
